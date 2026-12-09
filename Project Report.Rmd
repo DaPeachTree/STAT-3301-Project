@@ -1,28 +1,36 @@
 ---
 title: "Project Report"
-author: "Dimitri Panagis.8, Charles Sirichoktanasup.1"
+author: "Dimitri Panagis, Charles Sirichoktanasup, An Tran, Tony Stabile"
 date: "2026-12-08"
 output: pdf_document
 ---
 
+```{r setup, include=FALSE}
+# Loading essential libraries
+knitr::opts_chunk$set(echo = TRUE)
+library(readxl)
+library(here)
+```
+
 # Introduction and Data Description
-(Feel free to change this)
+
 To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. With a dataset of n = 200 policyholders from 4 different regions, this study models yearly medical charges to the insurer (charges, USD) as a function of policyholder age (age, years), sex (sex, categorical), body mass index (bmi, kg/m^2), dependents covered (children, categorical), smoking status (smoker, categorical), and geographic region (region).
 
+# Loading data
+
+```{r}
+ins <- read_excel(here("data", "Group8.xlsx"))
+head(ins)
+```
+
 # Data Quality and Cleaning
+
 TODO: 
 Talk about how good the data quality is (at a glance I think it looks ok)
 Talk about how we clean it if we decide to
 Talk about reformatting it if we decide to
 
-
 ```{r}
-# Possible data cleaning here
-```
-
-```{r}
-library(readxl)
-
 # Numerical summaries
 num_cols <- c("age", "bmi", "children", "charges")
 
