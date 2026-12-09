@@ -1,0 +1,82 @@
+---
+title: "Project Report"
+author: "Dimitri Panagis.8, Charles Sirichoktanasup.1"
+date: "2026-12-08"
+output: pdf_document
+---
+
+# Introduction and Data Description
+(Feel free to change this)
+To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. With a dataset of n = 200 policyholders from 4 different regions, this study models yearly medical charges to the insurer (charges, USD) as a function of policyholder age (age, years), sex (sex, categorical), body mass index (bmi, kg/m^2), dependents covered (children, categorical), smoking status (smoker, categorical), and geographic region (region).
+
+# Data Quality and Cleaning
+TODO: 
+Talk about how good the data quality is (at a glance I think it looks ok)
+Talk about how we clean it if we decide to
+Talk about reformatting it if we decide to
+
+
+```{r}
+# Possible data cleaning here
+```
+
+```{r}
+library(readxl)
+
+# Numerical summaries
+num_cols <- c("age", "bmi", "children", "charges")
+
+num_summary <- sapply(ins[num_cols], function(x) {
+  c(
+    Mean   = round(mean(x), 2),
+    SD     = round(sd(x), 2),
+    Min    = round(min(x), 2),
+    Median = round(median(x), 2),
+    IQR    = round(IQR(x), 2),
+    Max    = round(max(x), 2)
+  )
+})
+print(t(num_summary))
+
+# Categorical summaries (count and percentage of total)
+cat_cols <- c("sex", "smoker", "region")
+
+for (col in cat_cols) {
+  cat("\n", col, ":\n")
+  counts <- table(ins[[col]])
+  pcts   <- round(100 * prop.table(counts), 1)
+  print(cbind(Count = counts, Percent = pcts))
+}
+```
+
+Numerical data:
+
+1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it).
+2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform (TODO: graph this).
+3. BMI description
+4. children description
+
+Non-numerical data:
+1. Sex
+2. Smoking status (smoker)
+3. Geographic Region (region)
+
+```{r}
+par(mfrow = c(1, 4))
+
+hist(ins$charges,
+     main = "Medical Charges",
+     xlab = "Charges ($)")
+
+hist(ins$age,
+     main = "Age",
+     xlab = "Age (years)")
+
+hist(ins$bmi,
+     main = "BMI",
+     xlab = "BMI (kg/m^2)")
+
+hist(ins$children,
+     main = "Children",
+     xlab = "# of children")
+```
