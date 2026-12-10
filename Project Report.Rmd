@@ -1,5 +1,5 @@
 ---
-title: "Project Report"
+title: "STAT 3301 - Final Project Report"
 author: "Dimitri Panagis, Charles Sirichoktanasup, An Tran, Tony Stabile"
 date: "2026-12-08"
 output: pdf_document
@@ -10,25 +10,102 @@ output: pdf_document
 knitr::opts_chunk$set(echo = TRUE)
 library(readxl)
 library(here)
+library(tidyverse)
 ```
 
 # Introduction and Data Description
 
-To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. With a dataset of n = 200 policyholders from 4 different regions, this study models yearly medical charges to the insurer (charges, USD) as a function of policyholder age (age, years), sex (sex, categorical), body mass index (bmi, kg/m^2), dependents covered (children, categorical), smoking status (smoker, categorical), and geographic region (region).
+To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. 
 
-# Loading data
+This study models yearly medical charges to the insurer (charges, USD) as a function of:
+
+* policyholder age (age, years)
+
+* sex (sex, categorical)
+
+* body mass index (bmi, kg/m^2)
+
+* dependents covered (children, categorical)
+
+* smoking status (smoker, categorical) 
+
+* geographic region (region)
+
+# Data Loading and Cleaning
 
 ```{r}
 ins <- read_excel(here("data", "Group8.xlsx"))
 head(ins)
+str(ins)
 ```
 
-# Data Quality and Cleaning
+The dataset has 200 observations and 8 variables, one row per insurance policy. 
 
-TODO: 
-Talk about how good the data quality is (at a glance I think it looks ok)
-Talk about how we clean it if we decide to
-Talk about reformatting it if we decide to
+R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
+
+We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. 
+
+```{r}
+ins <- ins |> 
+  mutate(
+    sex      = factor(sex),
+    smoker   = factor(smoker, levels = c("no", "yes")), 
+    region   = factor(region),
+    age      = as.integer(age),
+    children = as.integer(children)
+  )
+
+str(ins)
+```
+We check for missing values in the table:
+
+```{r}
+colSums(is.na(ins))
+```
+
+There is no missing value in the table. 
+
+Finally, we check for duplicate rows in the table:
+
+```{r}
+# Is there any ID appearing twice?
+sum(duplicated(ins$ID))
+
+# Is there any identical records with different ID?
+sum(duplicated(ins %>% select(-ID)))
+```
+
+There is no duplicate record in the table.
+
+
+# Exploratory Data Analysis:
+
+Numerical data:
+
+1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it).
+
+2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform (TODO: graph this).
+
+3. BMI description
+
+4. children description
+
+
+For value count:
+
+```{r}
+cat_cols <- c("sex", "smoker", "region", "children")
+
+for (col in cat_cols) {
+  cat("\n", col, ":\n")
+  counts <- table(ins[[col]])
+  pcts   <- round(100 * prop.table(counts), 1)
+  print(cbind(Count = counts, Percent = pcts))
+}
+```
+
+ddwdw 
+
 
 ```{r}
 # Numerical summaries
@@ -89,13 +166,8 @@ hist(ins$children,
      xlab = "# of children")
 ```
 ```{r}
-#Data Import
-library(readxl)
-Group8 <- read_excel("Group8.xlsx")
-View(Group8)
-
 #Forward/Backward Selection
-m1 <- lm(charges~., data=Group8)
+m1 <- lm(charges~., data=ins)
 step(m1, direction="forward")
 m2<-step(m1, direction="backward")
 step(m1, direction="both")
@@ -112,8 +184,8 @@ AIC(m2)
 
 
 
-plot(Group8$age, Group8$charges) 
-abline(lm(charges~age, data=Group8))
-plot(Group8$bmi, Group8$charges)
-plot(Group8$children, Group8$charges)
+plot(ins$age, ins$charges) 
+abline(lm(charges~age, data=ins))
+plot(ins$bmi, ins$charges)
+plot(ins$children, ins$charges)
 ```
