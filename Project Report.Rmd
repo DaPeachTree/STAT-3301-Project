@@ -220,9 +220,54 @@ AIC(m2)
 #Backwards recommends age + bmi + smoker with lower BIC/AIC
 
 
-
 plot(ins$age, ins$charges) 
 abline(lm(charges~age, data=ins))
 plot(ins$bmi, ins$charges)
 plot(ins$children, ins$charges)
+
+# Checking to see relations between quantitative variables and how they are split categorically
+categorical_vars <- c("sex", "smoker", "region")
+palette_colors <- c("red", "blue", "darkgreen", "orange")
+
+for (var in categorical_vars) {
+  groups <- as.factor(ins[[var]])
+  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
+  
+  pairs(ins[, c("charges", "age", "bmi", "children")],
+        main = paste("Scatterplot Matrix Colored by", var),
+        pch = 19,
+        col = group_colors,
+        oma = c(3, 3, 5, 15)) # Extra right margin for legend
+  
+  # Add legend outside the right edge
+  par(xpd = TRUE)
+  legend("right", 
+         legend = levels(groups), 
+         col = palette_colors[1:nlevels(groups)], 
+         pch = 19, 
+         title = var)
+}
+
+# Charges vs. age and charges vs. bmi seem to have a relationship
+# Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
+
+# m3: additive model with age, bmi, smoker
+m3 <- lm(charges ~ age + bmi + smoker, data = ins)
+
+# m4: continuous interaction model for BMI vs smoker
+m4 <- lm(charges ~ age + bmi * smoker, data = ins)
+
+# Threshold interaction - when smoker and (BMI >= 30)
+m5 <- lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins)
+
+# m6: test if adding age^2 improves the model
+m6 <- lm(charges ~ age + I(age^2) + bmi + smoker, data = ins)
+
+R2 = c(summary(m3)$r.squared, summary(m4)$r.squared, summary(m5)$r.squared, summary(m6)$r.squared)
+AIC = c(AIC(m4), AIC(m4), AIC(m5), AIC(m6))
+BIC = c(BIC(m3), BIC(m4), BIC(m5), BIC(m6))
+cat("R^2 values for m3: ", R2[1], ", m4: ", R2[2], ", m5: ", R2[3], ", m6: ", R2[4], "\n")
+cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], "\n")
+cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], "\n")
+
 ```
