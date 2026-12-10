@@ -88,3 +88,32 @@ hist(ins$children,
      main = "Children",
      xlab = "# of children")
 ```
+```{r}
+#Data Import
+library(readxl)
+Group8 <- read_excel("Group8.xlsx")
+View(Group8)
+
+#Forward/Backward Selection
+m1 <- lm(charges~., data=Group8)
+step(m1, direction="forward")
+m2<-step(m1, direction="backward")
+step(m1, direction="both")
+
+#Bayesian and Akaike Information Criterion
+BIC(m1)
+BIC(m2)
+AIC(m1)
+AIC(m2)
+
+#Need to decide which predictors to use
+#Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
+#Backwards recommends age + bmi + smoker with lower BIC/AIC
+
+
+
+plot(Group8$age, Group8$charges) 
+abline(lm(charges~age, data=Group8))
+plot(Group8$bmi, Group8$charges)
+plot(Group8$children, Group8$charges)
+```
