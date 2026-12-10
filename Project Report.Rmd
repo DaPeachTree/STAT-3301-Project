@@ -75,7 +75,7 @@ sum(duplicated(ins$ID))
 sum(duplicated(ins %>% select(-ID)))
 ```
 
-There is no duplicate record in the table.
+There are no duplicate records in the table.
 
 
 # Exploratory Data Analysis:
@@ -165,11 +165,12 @@ hist(ins$children,
      main = "Children",
      xlab = "# of children")
 ```
+
 ```{r}
 #Forward/Backward Selection
 m1 <- lm(charges~., data=ins)
 step(m1, direction="forward")
-m2<-step(m1, direction="backward")
+m2 <- step(m1, direction="backward")
 step(m1, direction="both")
 
 #Bayesian and Akaike Information Criterion
