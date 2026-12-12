@@ -431,3 +431,10 @@ cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ",
 cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], "\n")
 
 ```
+
+Prediction Interval Code
+```{r}
+newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
+
+print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+```
