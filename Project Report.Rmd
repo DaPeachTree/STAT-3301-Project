@@ -292,7 +292,7 @@ p_sex_smoker <- ins |>
 
 p_bmi_smoker <- ggplot(ins, aes(x = smoker, y = bmi)) +
   geom_boxplot(fill = "darkred") +
-  labs(title = "BMI by smoking status", x = "Smoker", y = "BMI (kg/m²)")
+  labs(title = "BMI by smoking status", x = "Smoker", y = "BMI (kg/m^2)")
 
 p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
   geom_boxplot(fill = "darkred") +
@@ -319,7 +319,7 @@ p_age_charges <- ggplot(ins, aes(x = age, y = charges)) +
 
 p_bmi_charges <- ggplot(ins, aes(x = bmi, y = charges)) +
   geom_point(color = "darkred", alpha = 0.6) +
-  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+  labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Annual charges")
 
 p_age_charges | p_bmi_charges
 ```
@@ -339,7 +339,7 @@ p_age_s <- ggplot(ins, aes(x = age, y = charges, color = smoker)) +
 p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
   geom_point(alpha = 0.6) +
   scale_y_continuous(labels = scales::dollar) +
-  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+  labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Annual charges")
 
 p_age_s | p_bmi_s
 ```
@@ -355,7 +355,7 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)
   scale_shape_manual(values = c(no = 16, yes = 17)) + # circle = not obese, triangle = obese
   scale_y_continuous(labels = scales::dollar) +
   labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges",
-       color = "Smoker", shape = "Obese (BMI ≥ 30)")
+       color = "Smoker", shape = "Obese (BMI >= 30)")
 
 p_age_so 
 ```
@@ -487,9 +487,9 @@ cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ",
 
 Prediction Interval Code
 ```{r}
-newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
+#newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
 
-print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+#print(predict.lm(m2, newdata = newInput, interval = "prediction"))
 ```
 
 
@@ -510,7 +510,8 @@ models <- list(
   m3 = lm(charges ~ age + bmi + smoker, data = ins),                           
   m4 = lm(charges ~ age + bmi * smoker, data = ins),                           
   m5 = lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins),                   
-  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins)               
+  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins),   
+  m7 = lm(charges ~ age + I(age^2) + smoker + smoker : I(bmi >= 30), data = ins)
 )
 
 comparison <- data.frame(
