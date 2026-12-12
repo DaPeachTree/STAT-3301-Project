@@ -360,7 +360,6 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)
 p_age_so 
 ```
 
-<<<<<<< HEAD
 # Scatterplot matrices for comparing relationships between 2 variables (is this what a scatterplot is supposed to do????????????)
 ```{r}
 # Checking to see relations between quantitative variables and how they are split categorically
@@ -405,7 +404,6 @@ When we look at the data grouped by smoking for age vs. charges, we notice that 
 smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
 only a couple non-smoker datapoints that could be considered in this line.
 
-=======
 ```{r}
 ins$group_so <- factor(paste(
     ifelse(ins$smoker == "yes", "smoker", "non-smoker"),
@@ -435,7 +433,6 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = group_so)) +
 p_age_so
 ```
 
->>>>>>> 79895aae5ed4fa11dae99ed940fc0bb9ba0be9bf
 
 # Model Selection:
 
