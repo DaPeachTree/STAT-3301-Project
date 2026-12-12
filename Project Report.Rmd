@@ -81,13 +81,40 @@ There is no duplicate record in the table.
 
 # Exploratory Data Analysis:
 
+## Response variable (charges):
+
+*Summary table*:
+
+```{r}
+summary(ins$charges)
+```
+
+*Distribution plot*:
+
+```{r}
+p_charge <- ggplot(ins, aes(charges)) +
+  geom_histogram(bins = 30, fill = "darkred", color = "white") +
+  labs(title = "Medical charges", x= "USD", y = "Count")
+
+p_charge
+```
+
+*Summary of findings*:
+
+- Medical charges are strongly right-skewed. The mean (\$12,958) is higher the median (\$9,333).
+
+- The distribution does not appear to be unimodal. Most charges fall between \$0 and 
+\$20k, but there is a cluster between \$35k and \$50k. This means there might be a 
+different subgroups in the data. There is one extreme value near \$64k. 
+
+
 ## Numerical variables:
 
 *Summary table*: 
 
 ```{r}
 # Numerical summaries
-num_cols <- c("age", "bmi", "children", "charges")
+num_cols <- c("age", "bmi")
 
 num_summary <- sapply(ins[num_cols], function(x) {
   c(
@@ -113,34 +140,29 @@ p_bmi <- ggplot(ins, aes(bmi)) +
   geom_histogram(bins = 30, fill = "darkred", color = "white") +
   labs(title = "BMI", x = "BMI (kg/m^2)", y = "Count")
 
-p_child <- ggplot(ins, aes(as_factor(children))) +
-  geom_bar(fill = "darkred") +
-  labs(title = "Number of children", x = "Children", y = "Count")
-
-p_charge <- ggplot(ins, aes(charges)) +
-  geom_histogram(bins = 30, fill = "darkred", color = "white") +
-  labs(title = "Medical charges", x= "USD", y = "Count")
-
-(p_age | p_bmi) / (p_child | p_charge) +
+(p_age | p_bmi) +
   plot_annotation(title = "Distributions of numeric variables")
 ```
 
 *Summary of findings*: 
 
+<!-- This is moved to the earlier part about response variable analysis.
 1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it).
 
 2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform (TODO: graph this).
+// The distribution is actually not uniform. Young adults are over-represented.
+-->
 
-3. BMI description
+- Age: Young adults are over-represented. Other age groups are uniformly distributed. Every individual in the dataset is between 18 and 64 years old, so models built from this dataset should be used only for this range.
 
-4. children description
+- BMI: This distribution is roughly symmetric and bell-shaped. With the median of 30, half of the individuals are in the obesity range. 
 
 ## Categorical variables:
 
 *Summary table:*
 
 ```{r}
-cat_cols <- c("sex", "smoker", "region")
+cat_cols <- c("sex", "smoker", "children", "region")
 
 for (col in cat_cols) {
   cat("\n", col, ":\n")
@@ -161,21 +183,28 @@ p_smoker <- ggplot(ins, aes(as_factor(smoker))) +
   geom_bar(fill = "darkred") +
   labs(title = "Smoker Status", x= "Smoker Status", y = "Count")
 
+p_child <- ggplot(ins, aes(as_factor(children))) +
+  geom_bar(fill = "darkred") +
+  labs(title = "Number of children", x = "Children", y = "Count")
+
 p_region <- ggplot(ins, aes(as_factor(region))) +
   geom_bar(fill = "darkred") +
   labs(title = "Region", x= "Region", y = "Count")
 
-(p_sex | p_smoker) / (p_region) +
+(p_sex | p_smoker) / (p_child | p_region) +
   plot_annotation(title = "Distributions of categorical variables")
 ```
 
 *Summary of findings*:
 
-1. Sex: 
+- Sex is balanced (roughly as many males as females).
 
-2. Smoking status (smoker): 
+- Region is relatively balanced (individuals are spread out among four regions). 
 
-3. Geographic Region (region): 
+- Smoking status (smoker): TODO - More non-smokers than smokers (class imbalance)
+
+- Number of children: TODO - Very few individuals with 4 and 5 children
+
 
 <!--
 ```{r}
@@ -199,6 +228,35 @@ hist(ins$children,
      xlab = "# of children")
 ```
 -->
+
+## Bivariate analysis:
+
+*Scatterplot matrix*: 
+
+```{r}
+categorical_vars <- c("sex", "smoker", "region")
+palette_colors <- c("red", "blue", "darkgreen", "orange")
+
+for (var in categorical_vars) {
+  groups <- as.factor(ins[[var]])
+  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
+  
+  pairs(ins[, c("charges", "age", "bmi", "children")],
+        main = paste("Scatterplot Matrix Colored by", var),
+        pch = 19,
+        col = group_colors,
+        oma = c(3, 3, 5, 15)) # Extra right margin for legend
+  
+  # Add legend outside the right edge
+  par(xpd = TRUE)
+  legend("right", 
+         legend = levels(groups), 
+         col = palette_colors[1:nlevels(groups)], 
+         pch = 19, 
+         title = var)
+}
+
+```
 
 # Model Selection:
 
