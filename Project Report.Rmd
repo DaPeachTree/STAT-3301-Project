@@ -463,18 +463,47 @@ plot(ins$children, ins$charges)
 ```
 
 
+# Model Selection:
+
+```{r}
+#Forward/Backward Selection
+m1 <- lm(charges~., data=ins)
+step(m1, direction="forward")
+m2<-step(m1, direction="backward")
+step(m1, direction="both")
+
+#Bayesian and Akaike Information Criterion
+BIC(m1)
+BIC(m2)
+AIC(m1)
+AIC(m2)
+
+#Need to decide which predictors to use
+#Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
+#Backwards recommends age + bmi + smoker with lower BIC/AIC
+
+plot(ins$age, ins$charges) 
+abline(lm(charges~age, data=ins))
+plot(ins$bmi, ins$charges)
+plot(ins$children, ins$charges)
+
+# Charges vs. age and charges vs. bmi seem to have a relationship
+# Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
+```
+
+
 # Comparing different models similar to m7
 
 ```{r}
-# m3: additive model with age, bmi, smoker
+# Trying out some models we brainstormed
 m3 <- lm(charges ~ age + bmi + smoker, data = ins)
-
 m4 <- lm(charges ~ age + I(age^2) + bmi + smoker:bmi, data = ins) 
 m5 <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = ins) 
 m6 <- lm(charges ~ age + bmi + smoker:I(bmi >= 30), data = ins) 
 m7 <- lm(charges ~ age + I(age^2) + bmi + smoker:I(bmi >= 30), data = ins) 
+# ANOVA
 anova(m3, m4, m5, m6, m7)
-
+# Comparing the R2, AIC, BIC
 R2 = c(summary(m3)$r.squared, summary(m4)$r.squared, summary(m5)$r.squared, summary(m6)$r.squared, summary(m7)$r.squared)
 AIC = c(AIC(m4), AIC(m4), AIC(m5), AIC(m6), AIC(m7))
 BIC = c(BIC(m3), BIC(m4), BIC(m5), BIC(m6), BIC(m7))
@@ -482,7 +511,39 @@ cat("R^2 values for m3: ", R2[1], ", m4: ", R2[2], ", m5: ", R2[3], ", m6: ", R2
 cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
 cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], ", m7: ", BIC[5], "\n")
 
+# Assumption 2: normally distributed errors (Q-Q plot and error residual distribution)
+plot(m7, which = 2)
+hist(resid(m7), breaks = 30, freq = FALSE, main = "Residuals Histogram")
+
+# Assumption 3: error variance (error residual scatterplot and boxplots)
+plot(m7, which = 1)
+
+plot(ins$age, resid(m7), 
+     xlab = "Age", ylab = "Residuals", 
+     main = "Residuals vs. Age")
+boxplot(resid(m7) ~ ins$smoker, 
+        xlab = "Smoker", ylab = "Residuals", 
+        main = "Residuals by Smoker Status")
+boxplot(resid(m7) ~ I(ins$bmi >= 30), 
+        xlab = "BMI >= 30", ylab = "Residuals", 
+        main = "Residuals by Obesity Status")
+boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30), 
+        xlab = "Smoker : BMI >= 30", ylab = "Residuals",
+        main = "Residuals Across All 4 Subgroups")
+
 ```
+We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest, leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
+
+For the model, we make several key assumptions:
+- We assume that the data sampled are independent, for example, the same person isn't sampled twice (should be confirmed by checking for duplicates earlier), and there isn't any dependence from factors such as policyholders
+sharing a household
+- Another assumption we make is that the errors follow a normal distribution. While the residuals of model 7 seem to follow a normal distribution according to the histogram above, it seems to be shifted so that the mean is less than 0. Also, when observing the Q-Q plot, we notice that, while the residuals follow the theoretical quantiles for most 
+of the graph, the datapoints veer off much higher than their expected residual for high quantile values. This means that we may have violated the assumption of error residuals 
+being normally distributed. Looking at the trend on the upper half of the Q-Q plot, this means that we should proceed with caution, or may want to consider an alterntative that can account for this such as using multiple models for different situations. 
+- Another assunmption we make is that the error variance across the model is constant across different values for each variable. We have plotted the overall residual plot for
+each datapoint in the model based across different predicted costs, along with residuals of the model across different ages, and with boxplots of residuals split by the 
+categorical variables of smoker status and obesity status, along with a group of 4 boxplots for each combination of smoker:obesity interaction. The variances appear roughly
+consistent for all scatterplots and boxplots shown, except for the smoker:obesity interaction, which appears to have more variance. Because of this, we should be mostly okay with this assumption, but must take extra caution when dealing with datapoints where the individual in question is an obese smoker. 
 
 Cross Validation (m7 & m5)
 ```{r}
