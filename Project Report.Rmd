@@ -81,13 +81,40 @@ There is no duplicate record in the table.
 
 # Exploratory Data Analysis:
 
+## Response variable (charges):
+
+*Summary table*:
+
+```{r}
+summary(ins$charges)
+```
+
+*Distribution plot*:
+
+```{r}
+p_charge <- ggplot(ins, aes(charges)) +
+  geom_histogram(bins = 30, fill = "darkred", color = "white") +
+  labs(title = "Medical charges", x= "USD", y = "Count")
+
+p_charge
+```
+
+*Summary of findings*:
+
+- Medical charges are strongly right-skewed. The mean (\$12,958) is higher the median (\$9,333).
+
+- The distribution does not appear to be unimodal. Most charges fall between \$0 and 
+\$20k, but there is a cluster between \$35k and \$50k. This means there might be a 
+different subgroups in the data. There is one extreme value near \$64k. 
+
+
 ## Numerical variables:
 
 *Summary table*: 
 
 ```{r}
 # Numerical summaries
-num_cols <- c("age", "bmi", "children", "charges")
+num_cols <- c("age", "bmi")
 
 num_summary <- sapply(ins[num_cols], function(x) {
   c(
@@ -113,33 +140,29 @@ p_bmi <- ggplot(ins, aes(bmi)) +
   geom_histogram(bins = 30, fill = "darkred", color = "white") +
   labs(title = "BMI", x = "BMI (kg/m^2)", y = "Count")
 
-p_child <- ggplot(ins, aes(as_factor(children))) +
-  geom_bar(fill = "darkred") +
-  labs(title = "Number of children", x = "Children", y = "Count")
-
-p_charge <- ggplot(ins, aes(charges)) +
-  geom_histogram(bins = 30, fill = "darkred", color = "white") +
-  labs(title = "Medical charges", x= "USD", y = "Count")
-
-(p_age | p_bmi) / (p_child | p_charge) +
+(p_age | p_bmi) +
   plot_annotation(title = "Distributions of numeric variables")
 ```
 *Summary of findings*: 
 
-1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it). The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
+- Age: Young adults are over-represented. Other age groups are uniformly distributed. Every individual in the dataset is between 18 and 64 years old, so models built from this dataset should be used only for this range.
 
-2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the beginning but decreases down to a roughly uniform distribution.
+For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the beginning but decreases down to a roughly uniform distribution.
 
-3. The BMIs of the policyholder range from 17.8 to 47.6. The standard deviation of BMI is 14.72. The mean is 30.85, and the median is 29.86, signifying that the distribution is roughly symmetric. From the histogram, we can see that the distribution looks approximately normal. 
+- BMI: This distribution is roughly symmetric and bell-shaped. With the median of 30, half of the individuals are in the obesity range. 
 
-4. The count of children for each policyholder ranges from 0 to 5. The standard deviation of the distribution is 1.18. With the mean of 1.04 and median of 1.00 being close, we initially assume that the distribution may be symmetric. However, we notice from the histogram that it is actually skewed to the right, with a plurality of policyholders having no children and less frequent occurences of children counts as the children count goes up.
+The BMIs of the policyholder range from 17.8 to 47.6. The standard deviation of BMI is 14.72. The mean is 30.85, and the median is 29.86, signifying that the distribution is roughly symmetric. From the histogram, we can see that the distribution looks approximately normal. 
+
+- Medical Charges: For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it). The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
+
+- Children: The count of children for each policyholder ranges from 0 to 5. The standard deviation of the distribution is 1.18. With the mean of 1.04 and median of 1.00 being close, we initially assume that the distribution may be symmetric. However, we notice from the histogram that it is actually skewed to the right, with a plurality of policyholders having no children and less frequent occurences of children counts as the children count goes up.
 
 ## Categorical variables:
 
 *Summary table:*
 
 ```{r}
-cat_cols <- c("sex", "smoker", "region")
+cat_cols <- c("sex", "smoker", "children", "region")
 
 for (col in cat_cols) {
   cat("\n", col, ":\n")
@@ -160,21 +183,28 @@ p_smoker <- ggplot(ins, aes(as_factor(smoker))) +
   geom_bar(fill = "darkred") +
   labs(title = "Smoker Status", x= "Smoker Status", y = "Count")
 
+p_child <- ggplot(ins, aes(as_factor(children))) +
+  geom_bar(fill = "darkred") +
+  labs(title = "Number of children", x = "Children", y = "Count")
+
 p_region <- ggplot(ins, aes(as_factor(region))) +
   geom_bar(fill = "darkred") +
   labs(title = "Region", x= "Region", y = "Count")
 
-(p_sex | p_smoker) / (p_region) +
+(p_sex | p_smoker) / (p_child | p_region) +
   plot_annotation(title = "Distributions of categorical variables")
 ```
 
 *Summary of findings*:
 
-1. Sex: 
+- Sex is balanced (roughly as many males as females).
 
-2. Smoking status (smoker): 
+- Region is relatively balanced (individuals are spread out among four regions). 
 
-3. Geographic Region (region): 
+- Smoking status (smoker): TODO - More non-smokers than smokers (class imbalance)
+
+- Number of children: TODO - Very few individuals with 4 and 5 children
+
 
 <!--
 ```{r}
@@ -198,6 +228,137 @@ hist(ins$children,
      xlab = "# of children")
 ```
 -->
+
+## Bivariate analysis:
+
+*Scatterplot matrix*: 
+
+General scatterplot matrix:
+
+```{r}
+# Categorical variables coded as numbers for plotting only
+# sex: 1 = female, 2 = male 
+# smoker: 1 = no, 2 = yes
+# region: 1 = northeast, 2 = northwest, 3 = southeast, 4 = southwest
+pairs_data <- ins |>
+  select(charges, age, bmi, children, sex, smoker, region) |>
+  mutate(across(c(sex, smoker, region), as.numeric))
+
+pairs(pairs_data,
+      main = "Scatterplot matrix of all variables",
+      pch = 19,
+      cex = 0.6,
+      col = "darkred")
+```
+
+```{r}
+categorical_vars <- c("sex", "smoker", "region")
+palette_colors <- c("red", "blue", "darkgreen", "orange")
+
+for (var in categorical_vars) {
+  groups <- as.factor(ins[[var]])
+  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
+  
+  pairs(ins[, c("charges", "age", "bmi", "children")],
+        main = paste("Scatterplot Matrix Colored by", var),
+        pch = 19,
+        col = group_colors,
+        oma = c(3, 3, 5, 15)) # Extra right margin for legend
+  
+  # Add legend outside the right edge
+  par(xpd = TRUE)
+  legend("right", 
+         legend = levels(groups), 
+         col = palette_colors[1:nlevels(groups)], 
+         pch = 19, 
+         title = var)
+}
+```
+
+*Summary of findings*:
+
+-
+
+*Predictor vs Predictor*:
+
+```{r}
+p_sex_smoker <- ins |>
+  group_by(sex) |>
+  summarise(rate = mean(smoker == "yes")) |>
+  ggplot(aes(x = sex, y = rate)) +
+  geom_col(fill = "darkred", width = 0.6) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Smoking rate by sex", x = "Sex", y = "% smokers")
+
+p_bmi_smoker <- ggplot(ins, aes(x = smoker, y = bmi)) +
+  geom_boxplot(fill = "darkred") +
+  labs(title = "BMI by smoking status", x = "Smoker", y = "BMI (kg/m²)")
+
+p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
+  geom_boxplot(fill = "darkred") +
+  labs(title = "Age by number of children", x = "Children", y = "Age (years)")
+
+(p_sex_smoker | p_bmi_smoker) / p_age_children +
+  plot_annotation(title = "Relationships between predictors")
+```
+
+Summary of findings:
+
+- Smoking and Sex: Males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself.
+
+- BMI and Smoking: There is no clear evidence that smokers differ in typical BMI.
+
+- Age and Number of Children: Median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
+
+# Predictor vs. Response:
+
+```{r}
+p_age_charges <- ggplot(ins, aes(x = age, y = charges)) +
+  geom_point(color = "darkred", alpha = 0.6) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
+
+p_bmi_charges <- ggplot(ins, aes(x = bmi, y = charges)) +
+  geom_point(color = "darkred", alpha = 0.6) +
+  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+
+p_age_charges | p_bmi_charges
+```
+- Generally, charges tend to increase with age. 
+
+- At any given age, charges fall into three separated levels, forming three bands in the plot. The three bands rise at a similar rate, which suggests that age affects everyone similarly while some other factor determines which band a person falls into.
+
+- In the BMI plot, most charges show no trend with BMI, but charges above roughly \$32,000 occur only among policyholders with a BMI above 30.
+
+
+```{r}
+p_age_s <- ggplot(ins, aes(x = age, y = charges, color = smoker)) +
+  geom_point(alpha = 0.6) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
+
+p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
+  geom_point(alpha = 0.6) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+
+p_age_s | p_bmi_s
+```
+- In the charges vs. age plot, the bottom band is made up of entirely of non-smokers, the middle band is made up of mostly smokers and a few non-smokers, and the upper band is made up of entire smokers.
+
+- In the charges vs. BMI plot, BMI mostly affects charges for smokers. Smokers with higher BMI ($\ge 30$) tends to have higher charges than smokers with lower BMI. 
+
+```{r}
+ins$obese <- factor(ifelse(ins$bmi >= 30, "yes", "no"))
+
+p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)) +
+  geom_point(alpha = 0.7, size = 3) +
+  scale_shape_manual(values = c(no = 16, yes = 17)) + # circle = not obese, triangle = obese
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges",
+       color = "Smoker", shape = "Obese (BMI ≥ 30)")
+
+p_age_so 
+```
 
 # Model Selection:
 
