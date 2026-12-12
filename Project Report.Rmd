@@ -233,6 +233,24 @@ hist(ins$children,
 
 *Scatterplot matrix*: 
 
+General scatterplot matrix:
+
+```{r}
+# Categorical variables coded as numbers for plotting only
+# sex: 1 = female, 2 = male 
+# smoker: 1 = no, 2 = yes
+# region: 1 = northeast, 2 = northwest, 3 = southeast, 4 = southwest
+pairs_data <- ins |>
+  select(charges, age, bmi, children, sex, smoker, region) |>
+  mutate(across(c(sex, smoker, region), as.numeric))
+
+pairs(pairs_data,
+      main = "Scatterplot matrix of all variables",
+      pch = 19,
+      cex = 0.6,
+      col = "darkred")
+```
+
 ```{r}
 categorical_vars <- c("sex", "smoker", "region")
 palette_colors <- c("red", "blue", "darkgreen", "orange")
@@ -255,8 +273,60 @@ for (var in categorical_vars) {
          pch = 19, 
          title = var)
 }
-
 ```
+
+*Summary of findings*:
+
+-
+
+*Predictor vs Predictor*:
+
+```{r}
+p_sex_smoker <- ins |>
+  group_by(sex) |>
+  summarise(rate = mean(smoker == "yes")) |>
+  ggplot(aes(x = sex, y = rate)) +
+  geom_col(fill = "darkred", width = 0.6) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Smoking rate by sex", x = "Sex", y = "% smokers")
+
+p_bmi_smoker <- ggplot(ins, aes(x = smoker, y = bmi)) +
+  geom_boxplot(fill = "darkred") +
+  labs(title = "BMI by smoking status", x = "Smoker", y = "BMI (kg/m²)")
+
+p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
+  geom_boxplot(fill = "darkred") +
+  labs(title = "Age by number of children", x = "Children", y = "Age (years)")
+
+(p_sex_smoker | p_bmi_smoker) / p_age_children +
+  plot_annotation(title = "Relationships between predictors")
+```
+
+Summary of findings:
+
+- Smoking and Sex: Males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself.
+
+- BMI and Smoking: There is no clear evidence that smokers differ in typical BMI.
+
+- Age and Number of Children: Median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
+
+# Predictor vs. Response:
+
+```{r}
+p_age_charges <- ggplot(ins, aes(x = age, y = charges)) +
+  geom_point(color = "darkred", alpha = 0.6) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
+
+p_bmi_charges <- ggplot(ins, aes(x = bmi, y = charges)) +
+  geom_point(color = "darkred", alpha = 0.6) +
+  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+
+p_age_charges | p_bmi_charges
+```
+
+Summary of findings:
+
+- 
 
 # Model Selection:
 
