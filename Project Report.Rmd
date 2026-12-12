@@ -449,3 +449,9 @@ When we look at the data grouped by smoking for age vs. charges, we notice that 
 smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
 only a couple non-smoker datapoints that could be considered in this line.
 
+Prediction Interval Code
+```{r}
+newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
+
+print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+```
