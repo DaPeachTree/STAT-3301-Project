@@ -570,6 +570,55 @@ for(i in 1:n){
 mean(squared_error)
 ```
 
+- We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
+
+to-do (Tony): explain what these clusters show
+
+Looking Deeper into the Quadratic Term
+```{r}
+# Plot charges into three categories
+plot(x = ins$age, y = ins$charges,
+     xaxis = "Age", yaxis = "Charges", main = "Charges versus Age")
+abline(a = 2250, b = 249, col = "darkred")
+abline(a = 22500, b = 249, col = "darkred")
+
+# Split charges categories
+ins_charges_categories <- ins |> 
+  mutate(
+    charges_order = case_when(
+      charges < 2250 ~ "low",
+      charges >= 2250 & charges < 22500 ~ "med",
+      charges > 22500 ~ "high"
+    )
+  )
+
+ins_low <- ins_charges_categories |> 
+  filter(charges_order == "low")
+ins_med <- ins_charges_categories |> 
+  filter(charges_order == "med")
+ins_high <- ins_charges_categories |> 
+  filter(charges_order == "high")
+
+m5_charge_low <- lm(charges ~ age + bmi, data = ins_low)
+m7_charge_low <- lm(charges ~ age + bmi + I(age^2), data = ins_low)
+
+m5_charge_med <- lm(charges ~ age + bmi, data = ins_med)
+m7_charge_med <- lm(charges ~ age + bmi + I(age^2), data = ins_med)
+
+m5_charge_high <- lm(charges ~ age + bmi, data = ins_high)
+m7_charge_high <- lm(charges ~ age + bmi + I(age^2), data = ins_high)
+
+# Compare charges categories
+c_low <- anova(m5_charge_low, m7_charge_low)
+c_med <- anova(m5_charge_med, m7_charge_med)
+c_high <- anova(m5_charge_high, m7_charge_high)
+
+cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
+
+cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
+
+```
+
 
 Prediction Interval Code
 ```{r}
