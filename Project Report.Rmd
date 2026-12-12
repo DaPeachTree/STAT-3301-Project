@@ -484,6 +484,32 @@ cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ",
 
 ```
 
+Cross Validation (m7 & m5)
+```{r}
+squared_error <- c() 
+n <- nrow(ins)
+for(i in 1:n){
+  left_out <- ins[-i,]
+  mi <- lm(charges ~ age + I(age^2) + smoker + bmi + smoker : I(bmi >= 30), data = left_out)
+  yhat <- predict(mi, data.frame(ins[i,]))
+  squared_error[i] <- (yhat - ins$charges[i])^2
+}
+
+mean(squared_error)
+
+squared_error <- c() 
+n <- nrow(ins)
+for(i in 1:n){
+  left_out <- ins[-i,]
+  mi <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = left_out) 
+  yhat <- predict(mi, data.frame(ins[i,]))
+  squared_error[i] <- (yhat - ins$charges[i])^2
+}
+
+mean(squared_error)
+```
+
+
 Prediction Interval Code
 ```{r}
 #newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
