@@ -622,10 +622,41 @@ cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ",
 
 Prediction Interval Code
 ```{r}
-#newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
+newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 
-#print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+
+
+#graph of confidence and prediction interval:
+ages <- seq(18, 64, by = 1)
+newInput <- data.frame(age = ages, bmi = 33, smoker = "yes")
+
+conf <- predict(m2, newdata = newInput, interval = "confidence")
+pred <- predict(m2, newdata = newInput, interval = "prediction")
+
+
+bounds <- cbind(conf[, "fit"], conf[, "lwr"], conf[, "upr"], pred[, "lwr"], pred[, "upr"])
+
+matplot(ages, bounds,
+        type = "l",
+        lty = c(1, 2, 2, 3, 3),
+        col = c("black", "blue", "blue", "red", "red"),
+        lwd = c(2, 2, 2, 2, 2),
+        xlab = "Age",
+        ylab = "Predicted charges",
+        main = "Predicted charges by age (smoker, BMI = 33)")
 ```
+
+Should Smokers have an increased premium?
+
+An increased premium for smokers is justified because of information derived from the regression. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know age, if they smoke, and bmi to determine how much to charge.
+
+```{r}
+summary(m7)
+```
+
+Looking at the summary of our linear model and our alpha level, we can see the betas associated with smoking should be included (especially noting how there is no smoker with a bmi >= 30). This summary also repeats the validation of our betas from the anova testing.
+
 
 
 ```{r}
