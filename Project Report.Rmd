@@ -360,6 +360,50 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)
 p_age_so 
 ```
 
+# Scatterplot matrices for comparing relationships between 2 variables (is this what a scatterplot is supposed to do????????????)
+```{r}
+# Checking to see relations between quantitative variables and how they are split categorically
+categorical_vars <- c("sex", "smoker", "region")
+palette_colors <- c("red", "blue", "darkgreen", "orange")
+
+for (var in categorical_vars) {
+  groups <- as.factor(ins[[var]])
+  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
+  
+  pairs(ins[, c("charges", "age", "bmi", "children")],
+        main = paste("Scatterplot Matrix Colored by", var),
+        pch = 19,
+        col = group_colors,
+        oma = c(3, 3, 5, 15)) # Extra right margin for legend
+  
+  # Add legend outside the right edge
+  par(xpd = TRUE)
+  legend("right", 
+         legend = levels(groups), 
+         col = palette_colors[1:nlevels(groups)], 
+         pch = 19, 
+         title = var)
+}
+```
+
+From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines 
+where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of 
+the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fit 
+slightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
+
+From looking at the scatterplot comparing bmi (x) and charges (y), we notice another interesting correlation. There seems to be 2 different lines of best fit coming from the 
+data, with one remaining flat on the bottom (low charges), and another appearing as either a quadratic line starting very positive and becoming less positive, or 2 straight 
+lines, with one being very positive and another being slightly positive. The datapoints for the flat line on the bottom have a greater density than the datapoints that have a 
+strong positive then weak positive slope. 
+
+When we look at the data grouped by sex for age vs. charges, we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
+(about 20%). We also notice that in the chart comparing BMI and charges, we notice that the line rising upward fast and then slower has more males (about 80%) in it than females 
+(about 20%) in it, too.
+
+When we look at the data grouped by smoking for age vs. charges, we notice that in the 2 higher lines, there are more smokers (about 90%) in the second highest line, and only 
+smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
+only a couple non-smoker datapoints that could be considered in this line.
+
 ```{r}
 ins$group_so <- factor(paste(
     ifelse(ins$smoker == "yes", "smoker", "non-smoker"),
@@ -409,6 +453,11 @@ AIC(m2)
 #Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
 #Backwards recommends age + bmi + smoker with lower BIC/AIC
 
+plot(ins$age, ins$charges) 
+abline(lm(charges~age, data=ins))
+plot(ins$bmi, ins$charges)
+plot(ins$children, ins$charges)
+
 # Charges vs. age and charges vs. bmi seem to have a relationship
 # Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
 ```
@@ -435,23 +484,6 @@ cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ",
 cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], "\n")
 
 ```
-From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines 
-where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of 
-the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fit 
-slightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
-
-From looking at the scatterplot comparing bmi (x) and charges (y), we notice another interesting correlation. There seems to be 2 different lines of best fit coming from the 
-data, with one remaining flat on the bottom (low charges), and another appearing as either a quadratic line starting very positive and becoming less positive, or 2 straight 
-lines, with one being very positive and another being slightly positive. The datapoints for the flat line on the bottom have a greater density than the datapoints that have a 
-strong positive then weak positive slope. 
-
-When we look at the data grouped by sex for age vs. charges, we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
-(about 20%). We also notice that in the chart comparing BMI and charges, we notice that the line rising upward fast and then slower has more males (about 80%) in it than females 
-(about 20%) in it, too.
-
-When we look at the data grouped by smoking for age vs. charges, we notice that in the 2 higher lines, there are more smokers (about 90%) in the second highest line, and only 
-smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
-only a couple non-smoker datapoints that could be considered in this line.
 
 Prediction Interval Code
 ```{r}
