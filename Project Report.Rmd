@@ -360,6 +360,7 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)
 p_age_so 
 ```
 
+<<<<<<< HEAD
 # Scatterplot matrices for comparing relationships between 2 variables (is this what a scatterplot is supposed to do????????????)
 ```{r}
 # Checking to see relations between quantitative variables and how they are split categorically
@@ -404,6 +405,37 @@ When we look at the data grouped by smoking for age vs. charges, we notice that 
 smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
 only a couple non-smoker datapoints that could be considered in this line.
 
+=======
+```{r}
+ins$group_so <- factor(paste(
+    ifelse(ins$smoker == "yes", "smoker", "non-smoker"),
+    ifelse(ins$obese == "yes", "obese", "not obese"),
+    sep = "-"),
+  levels = c("smoker-obese", "smoker-not obese", "non-smoker-obese", "non-smoker-not obese")
+)
+
+p_age_so <- ggplot(ins, aes(x = age, y = charges, color = group_so)) +
+  geom_point(alpha = 0.7, size = 3) +
+  scale_color_manual(
+    values = c(
+      "smoker-obese" = "darkblue",
+      "smoker-not obese" = "yellow",
+      "non-smoker-obese" = "darkred",
+      "non-smoker-not obese" = "darkgrey"
+    )
+  ) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(
+    title = "Charges vs age",
+    x = "Age (years)",
+    y = "Annual charges",
+    color = "Group"
+  )
+
+p_age_so
+```
+
+>>>>>>> 79895aae5ed4fa11dae99ed940fc0bb9ba0be9bf
 
 # Model Selection:
 
@@ -424,12 +456,10 @@ AIC(m2)
 #Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
 #Backwards recommends age + bmi + smoker with lower BIC/AIC
 
-
 plot(ins$age, ins$charges) 
 abline(lm(charges~age, data=ins))
 plot(ins$bmi, ins$charges)
 plot(ins$children, ins$charges)
-
 
 # Charges vs. age and charges vs. bmi seem to have a relationship
 # Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
