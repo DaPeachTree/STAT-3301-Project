@@ -323,10 +323,42 @@ p_bmi_charges <- ggplot(ins, aes(x = bmi, y = charges)) +
 
 p_age_charges | p_bmi_charges
 ```
+- Generally, charges tend to increase with age. 
 
-Summary of findings:
+- At any given age, charges fall into three separated levels, forming three bands in the plot. The three bands rise at a similar rate, which suggests that age affects everyone similarly while some other factor determines which band a person falls into.
 
-- 
+- In the BMI plot, most charges show no trend with BMI, but charges above roughly \$32,000 occur only among policyholders with a BMI above 30.
+
+
+```{r}
+p_age_s <- ggplot(ins, aes(x = age, y = charges, color = smoker)) +
+  geom_point(alpha = 0.6) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
+
+p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
+  geom_point(alpha = 0.6) +
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs BMI", x = "BMI (kg/m²)", y = "Annual charges")
+
+p_age_s | p_bmi_s
+```
+- In the charges vs. age plot, the bottom band is made up of entirely of non-smokers, the middle band is made up of mostly smokers and a few non-smokers, and the upper band is made up of entire smokers.
+
+- In the charges vs. BMI plot, BMI mostly affects charges for smokers. Smokers with higher BMI ($\ge 30$) tends to have higher charges than smokers with lower BMI. 
+
+```{r}
+ins$obese <- factor(ifelse(ins$bmi >= 30, "yes", "no"))
+
+p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)) +
+  geom_point(alpha = 0.7, size = 3) +
+  scale_shape_manual(values = c(no = 16, yes = 17)) + # circle = not obese, triangle = obese
+  scale_y_continuous(labels = scales::dollar) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges",
+       color = "Smoker", shape = "Obese (BMI ≥ 30)")
+
+p_age_so 
+```
 
 # Model Selection:
 
