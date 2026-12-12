@@ -124,16 +124,15 @@ p_charge <- ggplot(ins, aes(charges)) +
 (p_age | p_bmi) / (p_child | p_charge) +
   plot_annotation(title = "Distributions of numeric variables")
 ```
-
 *Summary of findings*: 
 
-1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it).
+1. For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it). The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
 
-2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform (TODO: graph this).
+2. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the beginning but decreases down to a roughly uniform distribution.
 
-3. BMI description
+3. The BMIs of the policyholder range from 17.8 to 47.6. The standard deviation of BMI is 14.72. The mean is 30.85, and the median is 29.86, signifying that the distribution is roughly symmetric. From the histogram, we can see that the distribution looks approximately normal. 
 
-4. children description
+4. The count of children for each policyholder ranges from 0 to 5. The standard deviation of the distribution is 1.18. With the mean of 1.04 and median of 1.00 being close, we initially assume that the distribution may be symmetric. However, we notice from the histogram that it is actually skewed to the right, with a plurality of policyholders having no children and less frequent occurences of children counts as the children count goes up.
 
 ## Categorical variables:
 
