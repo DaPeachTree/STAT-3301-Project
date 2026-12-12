@@ -411,7 +411,10 @@ AIC(m2)
 
 # Charges vs. age and charges vs. bmi seem to have a relationship
 # Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
+```
 
+
+```{r}
 # m3: additive model with age, bmi, smoker
 m3 <- lm(charges ~ age + bmi + smoker, data = ins)
 
@@ -456,3 +459,36 @@ newInput <- data.frame(age = c(45, 55), bmi = c(33), smoker = c("yes"))
 
 print(predict.lm(m2, newdata = newInput, interval = "prediction"))
 ```
+
+
+```{r}
+m1 <- lm(charges~., data=ins)
+step(m1, direction="backward")
+```
+When we run stepwise regression using backward direction, the best model that
+fits the data is `charges ~ age + bmi + smoker`.
+
+We are interested in the interaction between variables, so we further examined 
+models with interaction terms.
+
+
+```{r}
+models <- list(
+  m_full = lm(charges ~ age + sex + bmi + children + smoker + region, data = ins), 
+  m3 = lm(charges ~ age + bmi + smoker, data = ins),                           
+  m4 = lm(charges ~ age + bmi * smoker, data = ins),                           
+  m5 = lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins),                   
+  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins)               
+)
+
+comparison <- data.frame(
+  Model   = names(models),
+  Terms   = sapply(models, function(m) length(coef(m)) - 1),
+  Adj_R2  = sapply(models, function(m) summary(m)$adj.r.squared),
+  AIC     = sapply(models, AIC),
+  BIC     = sapply(models, BIC)
+)
+
+comparison
+```
+
