@@ -398,15 +398,9 @@ cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mea
 ```
 
 
-# Looking Deeper into the Quadratic Term
+# Looking Deeper into the Quadratic Term and Smoker Term
 
 ```{r warning=FALSE, message=FALSE}
-# Plot charges into three categories
-plot(x = ins$age, y = ins$charges,
-     xaxis = "Age", yaxis = "Charges", main = "Charges versus Age")
-abline(a = 2250, b = 249, col = "darkred")
-abline(a = 22500, b = 249, col = "darkred")
-
 # Split charges categories
 ins_charges_categories <- ins |> 
   mutate(
@@ -417,6 +411,7 @@ ins_charges_categories <- ins |>
     )
   )
 
+# Create datasets with each category
 ins_low <- ins_charges_categories |> 
   filter(charges_order == "low")
 ins_med <- ins_charges_categories |> 
@@ -424,6 +419,7 @@ ins_med <- ins_charges_categories |>
 ins_high <- ins_charges_categories |> 
   filter(charges_order == "high")
 
+# Compares m5 and m7 models of the various categories and summarize findings
 m5_charge_low <- lm(charges ~ age + bmi, data = ins_low)
 m7_charge_low <- lm(charges ~ age + bmi + I(age^2), data = ins_low)
 
@@ -433,27 +429,16 @@ m7_charge_med <- lm(charges ~ age + bmi + I(age^2), data = ins_med)
 m5_charge_high <- lm(charges ~ age + bmi, data = ins_high)
 m7_charge_high <- lm(charges ~ age + bmi + I(age^2), data = ins_high)
 
-# Compare charges categories
 c_low <- anova(m5_charge_low, m7_charge_low)
 c_med <- anova(m5_charge_med, m7_charge_med)
 c_high <- anova(m5_charge_high, m7_charge_high)
 
-aic_vals <- c(AIC(m3), AIC(m4), AIC(m5), AIC(m6), AIC(m7))
-
-cat("AIC values for m3: ", aic_vals[1], ", m4: ", aic_vals[2], ", m5: ", aic_vals[3],
-", m6: ", aic_vals[4], ", m7: ", aic_vals[5], "\n")
-
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 ```
 
-# Looking Deeper into the Smoker Term
+Within our bivariate analysis section, we analyzed a scatterplot of the change of charges with age, colored by smoker status. In this graph, we also included two lines to illustrate that the data appears to separate into three categories, each with an approximately positive linear correlation. In this section, we split the data into three categories based on these separating lines. The categories were titled "low," "med," and "high," to represent the various categories of increasing charges. Then, models m5 and m7 were compared for each category, to test whether the quadratic age term was beneficial to include in the model for each situation. The p-values for each comparison is as follows: low - 0.548, med - 0.00405, and high - 0.314. Since the p-values were above our significance level of $\alpha = 0.05$ for the "low" and "high" groups, but below our significance level for the "med" group, we fail to reject the null hypothesis in the first two cases and reject it in the third case. In other words, we determine that our quadratic term is not beneficial to include in the "low" and "high" groups, but is beneficial to include in the "med" group. 
 
 ```{r}
-## Plot bmi by charges separately for non-smoker and smoker
-ggplot(data = ins, aes(x = bmi, y = charges, color = smoker)) +
-  geom_point() +
-  facet_wrap("smoker")
-
 ## Split datasets into non-smoker and smoker
 ins_no_smoker <- ins |> 
   filter(smoker == "no")
