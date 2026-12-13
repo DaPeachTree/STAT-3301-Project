@@ -128,7 +128,7 @@ print(t(num_summary))
 
 *Distribution plots*: 
 
-```{r, fig.width=7, fig.height=5}
+```{r, fig.width=5, fig.height=3.5}
 p_age <- ggplot(ins, aes(age)) +
   geom_histogram(bins = 30, fill = "darkred", color = "white") + 
   labs(title = "Age", x = "Age (Years)", y = "Count")
@@ -197,7 +197,7 @@ The count of children for each policyholder ranges from 0 to 5. The standard dev
 
 *Scatterplot matrix*: 
 
-```{r, fig.width=7.5, fig.height=5}
+```{r, fig.width=6, fig.height=4}
 categorical_vars <- c("sex", "smoker", "region")
 palette_colors <- c("red", "blue", "darkgreen", "orange")
 
@@ -221,9 +221,7 @@ for (var in categorical_vars) {
 }
 ```
 
-*Predictor vs Predictor*:
-
-```{r, fig.width=5, fig.height=5}
+```{r, fig.width=7, fig.height=5}
 p_sex_smoker <- ins |>
   group_by(sex) |>
   summarise(rate = mean(smoker == "yes")) |>
@@ -243,33 +241,9 @@ p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
 (p_sex_smoker | p_bmi_smoker) / p_age_children +
   plot_annotation(title = "Relationships between predictors")
 ```
-Smoking and Sex: Males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself.
+In the smoker vs. sex plot, males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself. In the BMI vs. smoker plot, there is no clear evidence that smokers differ in typical BMI. In the age vs. number of children plot, median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
 
-BMI and Smoking: There is no clear evidence that smokers differ in typical BMI.
-
-Age and Number of Children: Median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
-
-# Predictor vs. Response:
-
-```{r}
-p_age_charges <- ggplot(ins, aes(x = age, y = charges)) +
-  geom_point(color = "darkred", alpha = 0.6) +
-  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
-
-p_bmi_charges <- ggplot(ins, aes(x = bmi, y = charges)) +
-  geom_point(color = "darkred", alpha = 0.6) +
-  labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Annual charges")
-
-p_age_charges | p_bmi_charges
-```
-- Generally, charges tend to increase with age. 
-
-- At any given age, charges fall into three separated levels, forming three bands in the plot. The three bands rise at a similar rate, which suggests that age affects everyone similarly while some other factor determines which band a person falls into.
-
-- In the BMI plot, most charges show no trend with BMI, but charges above roughly \$32,000 occur only among policyholders with a BMI above 30.
-
-
-```{r}
+```{r, fig.width=6, fig.height=4}
 p_age_s <- ggplot(ins, aes(x = age, y = charges, color = smoker)) +
   geom_point(alpha = 0.6) +
   scale_y_continuous(labels = scales::dollar) +
@@ -282,53 +256,8 @@ p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
 
 p_age_s | p_bmi_s
 ```
-- In the charges vs. age plot, the bottom band is made up of entirely of non-smokers, the middle band is made up of mostly smokers and a few non-smokers, and the upper band is made up of entire smokers.
 
-- In the charges vs. BMI plot, BMI mostly affects charges for smokers. Smokers with higher BMI ($\ge 30$) tends to have higher charges than smokers with lower BMI. 
-
-```{r}
-ins$obese <- factor(ifelse(ins$bmi >= 30, "yes", "no"))
-
-p_age_so <- ggplot(ins, aes(x = age, y = charges, color = smoker, shape = obese)) +
-  geom_point(alpha = 0.7, size = 3) +
-  scale_shape_manual(values = c(no = 16, yes = 17)) + # circle = not obese, triangle = obese
-  scale_y_continuous(labels = scales::dollar) +
-  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges",
-       color = "Smoker", shape = "Obese (BMI >= 30)")
-
-p_age_so 
-```
-
-# Scatterplot matrices for comparing relationships between 2 variables (is this what a scatterplot is supposed to do????????????)
-```{r}
-# Checking to see relations between quantitative variables and how they are split categorically
-categorical_vars <- c("sex", "smoker", "region")
-palette_colors <- c("red", "blue", "darkgreen", "orange")
-
-for (var in categorical_vars) {
-  groups <- as.factor(ins[[var]])
-  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
-  
-  pairs(ins[, c("charges", "age", "bmi", "children")],
-        main = paste("Scatterplot Matrix Colored by", var),
-        pch = 19,
-        col = group_colors,
-        oma = c(3, 3, 5, 15)) # Extra right margin for legend
-  
-  # Add legend outside the right edge
-  par(xpd = TRUE)
-  legend("right", 
-         legend = levels(groups), 
-         col = palette_colors[1:nlevels(groups)], 
-         pch = 19, 
-         title = var)
-}
-```
-
-From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines 
-where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of 
-the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fit 
-slightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
+From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fitslightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
 
 From looking at the scatterplot comparing bmi (x) and charges (y), we notice another interesting correlation. There seems to be 2 different lines of best fit coming from the 
 data, with one remaining flat on the bottom (low charges), and another appearing as either a quadratic line starting very positive and becoming less positive, or 2 straight 
@@ -343,22 +272,26 @@ When we look at the data grouped by smoking for age vs. charges, we notice that 
 smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
 only a couple non-smoker datapoints that could be considered in this line.
 
-```{r}
-ins$group_so <- factor(paste(
-    ifelse(ins$smoker == "yes", "smoker", "non-smoker"),
-    ifelse(ins$obese == "yes", "obese", "not obese"),
+We can group individuals in the dataset into four groups: smoker-obese, smoker-not obese, non-smoker-obese, non-smoker-not obese. 
+
+```{r, fig.width=6, fig.height=4}
+ins_copy <- ins
+
+ins_copy$group_so <- factor(paste(
+    ifelse(ins_copy$smoker == "yes", "smoker", "non-smoker"),
+    ifelse(ins_copy$bmi >= 30, "obese", "not obese"),
     sep = "-"),
   levels = c("smoker-obese", "smoker-not obese", "non-smoker-obese", "non-smoker-not obese")
 )
 
-p_age_so <- ggplot(ins, aes(x = age, y = charges, color = group_so)) +
+ggplot(ins_copy, aes(x = age, y = charges, color = group_so)) +
   geom_point(alpha = 0.7, size = 3) +
   scale_color_manual(
     values = c(
-      "smoker-obese" = "darkblue",
-      "smoker-not obese" = "yellow",
-      "non-smoker-obese" = "darkred",
-      "non-smoker-not obese" = "darkgrey"
+      "smoker-obese" = "orange",
+      "smoker-not obese" = "darkred",
+      "non-smoker-obese" = "darkblue",
+      "non-smoker-not obese" = "darkgreen"
     )
   ) +
   scale_y_continuous(labels = scales::dollar) +
@@ -368,10 +301,7 @@ p_age_so <- ggplot(ins, aes(x = age, y = charges, color = group_so)) +
     y = "Annual charges",
     color = "Group"
   )
-
-p_age_so
 ```
-
 
 # Comparing different models similar to m7
 
