@@ -189,12 +189,13 @@ The count of children for each policyholder ranges from 0 to 5. The standard dev
 categorical_vars <- c("sex", "smoker", "region")
 palette_colors <- c("red", "blue", "darkgreen", "orange")
 
-for (var in categorical_vars) {
+for (i in seq_along(categorical_vars)) {
+  var <- categorical_vars[i]
   groups <- as.factor(ins[[var]])
   group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
   
   pairs(ins[, c("charges", "age", "bmi", "children")],
-        main = paste("Scatterplot Matrix Colored by", var),
+        main = paste0("Figure ", i, ": Scatterplot Matrix Colored by ", var),
         pch = 19,
         col = group_colors,
         oma = c(3, 3, 5, 15)) # Extra right margin for legend
@@ -253,7 +254,7 @@ data, with one remaining flat on the bottom (low charges), and another appearing
 lines, with one being very positive and another being slightly positive. The datapoints for the flat line on the bottom have a greater density than the datapoints that have a 
 strong positive then weak positive slope. 
 
-When we look at the data grouped by sex for age vs. charges, we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
+When we look at the data grouped by sex for age vs. charges (see appendix, figure 1), we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
 (about 20%). We also notice that in the chart comparing BMI and charges, we notice that the line rising upward fast and then slower has more males (about 80%) in it than females 
 (about 20%) in it, too.
 
