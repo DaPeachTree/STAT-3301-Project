@@ -40,12 +40,6 @@ ins <- ins |>
   )
 ```
 
-```{r}
-colSums(is.na(ins))
-sum(duplicated(ins$ID))
-sum(duplicated(ins %>% select(-ID)))
-```
-
 # Exploratory Data Analysis:
 
 ## Response variable (charges):
