@@ -532,7 +532,7 @@ boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30),
         main = "Residuals Across All 4 Subgroups")
 
 ```
-We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest, leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
+We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
 
 For the model, we make several key assumptions:
 - We assume that the data sampled are independent, for example, the same person isn't sampled twice (should be confirmed by checking for duplicates earlier), and there isn't any dependence from factors such as policyholders
@@ -655,7 +655,7 @@ An increased premium for smokers is justified because of information derived fro
 summary(m7)
 ```
 
-Looking at the summary of our linear model and our alpha level, we can see the betas associated with smoking should be included (especially noting how there is no smoker with a bmi >= 30). This summary also repeats the validation of our betas from the anova testing.
+Looking at the summary of our linear model and our alpha level, we can see the betas associated with smoking should be included (especially noting how there is no smoker with a bmi >= 30). This summary also reflects the validation of our betas from the anova testing.
 
 
 
