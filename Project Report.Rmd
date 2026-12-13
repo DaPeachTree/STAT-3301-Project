@@ -631,8 +631,8 @@ print(predict.lm(m2, newdata = newInput, interval = "prediction"))
 ages <- seq(18, 64, by = 1)
 newInput <- data.frame(age = ages, bmi = 33, smoker = "yes")
 
-conf <- predict(m2, newdata = newInput, interval = "confidence")
-pred <- predict(m2, newdata = newInput, interval = "prediction")
+conf <- predict(m7, newdata = newInput, interval = "confidence")
+pred <- predict(m7, newdata = newInput, interval = "prediction")
 
 
 bounds <- cbind(conf[, "fit"], conf[, "lwr"], conf[, "upr"], pred[, "lwr"], pred[, "upr"])
