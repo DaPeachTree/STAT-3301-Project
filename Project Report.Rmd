@@ -378,7 +378,8 @@ each datapoint in the model based across different predicted costs, along with r
 categorical variables of smoker status and obesity status, along with a group of 4 boxplots for each combination of smoker:obesity interaction. The variances appear roughly
 consistent for all scatterplots and boxplots shown, except for the smoker:obesity interaction, which appears to have more variance. Because of this, we should be mostly okay with this assumption, but must take extra caution when dealing with datapoints where the individual in question is an obese smoker. 
 
-Cross Validation (See Appendix for Code)
+# Cross Validation:
+(See Appendix for Code)
 
 ```{r}
 # Cross validation for m7:
@@ -407,7 +408,7 @@ cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mea
 We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
 
-Looking Deeper into the Quadratic Term
+# Looking Deeper into the Quadratic Term
 
 ```{r warning=FALSE, message=FALSE}
 # Plot charges into three categories
@@ -455,7 +456,7 @@ cat("AIC values for m3: ", aic_vals[1], ", m4: ", aic_vals[2], ", m5: ", aic_val
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 ```
 
-Looking Deeper into the Smoker Term
+# Looking Deeper into the Smoker Term
 
 ```{r}
 ## Plot bmi by charges separately for non-smoker and smoker
@@ -516,7 +517,7 @@ matplot(ages, bounds,
         main = "Predicted charges by age (smoker, BMI = 33)")
 ```
 
-Should Smokers have an increased premium?
+# Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. For example, as we saw in our section titled "Looking Deeper into the Smoker Term", there is a clear difference in the slope coefficient and R-squared values between bmi and charges for those who do not smoke versus those who smoke. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know an individual's age, if they smoke, and bmi to determine how much to charge.
 
