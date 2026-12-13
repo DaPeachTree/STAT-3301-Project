@@ -460,6 +460,9 @@ This once again suggests that our model is the best fit for our analysis.
 
 - We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
+- We also further examined the smoker term, since there seemed to be a clear difference in charges between those who do not smoke and those who smoke. More specifically, we examined this term's effect on the correlation between bmi and charges. When considering just the non-smokers, the slope between the regressor and response is 12.54 and the R^2 value is 0.521. Therefore, there is little correlation between bmi and charges. However, when considering just the smokers, the slope between the regressor and response is 1422.93 and the R^2 value is 0.8507. In this case, there is a trend between the response and regressor. These two cases indicate that accounting for those who do not smoke and those who smoke will likely allow the insurance company to make more accurate predictions in estimating an individuals total annual healthcare charges.
+
+
 to-do (Tony): explain what these clusters show
 
 Looking Deeper into the Quadratic Term
@@ -504,9 +507,36 @@ c_high <- anova(m5_charge_high, m7_charge_high)
 cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
 
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
-
 ```
 
+Looking Deeper into the Smoker Term
+```{r}
+## Plot bmi by charges separately for non-smoker and smoker
+ggplot(data = ins, aes(x = bmi, y = charges, color = smoker)) +
+  geom_point() +
+  facet_wrap("smoker")
+
+## Split datasets into non-smoker and smoker
+ins_no_smoker <- ins |> 
+  filter(smoker == "no")
+ins_smoker <- ins |> 
+  filter(smoker == "yes")
+
+m7_no_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_no_smoker)
+m7_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_smoker)
+summary(m7_smoker)
+
+no_smoker_coeff <- m7_no_smoker$coefficients[3]
+no_smoker_rSquared <- summary(m7_no_smoker)$r.squared
+smoker_coeff <- m7_smoker$coefficients[3]
+smoker_rSquared <- summary(m7_smoker)$r.squared
+
+cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
+    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_no_smoker)$r.squared, 
+    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_smoker)$r.squared)
+```
 
 Prediction Interval Code
 ```{r}
