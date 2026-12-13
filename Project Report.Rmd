@@ -27,7 +27,7 @@ ins <- read_excel(here("data", "Group8.xlsx"))
 
 The dataset has 200 observations and 8 variables, one row per insurance policy. R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
 
-We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. 
+We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. Finally, We checked for missing values in the table and determined that there are no missing values.
 
 ```{r}
 ins <- ins |> 
@@ -38,15 +38,12 @@ ins <- ins |>
     age      = as.integer(age),
     children = as.integer(children)
   )
-
-str(ins)
 ```
-We check for missing values in the table:
 
 ```{r}
-cat("Missing value in each column: ", colSums(is.na(ins)))
-cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
-cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
+colSums(is.na(ins))
+sum(duplicated(ins$ID))
+sum(duplicated(ins %>% select(-ID)))
 ```
 
 # Exploratory Data Analysis:
@@ -500,7 +497,16 @@ In future models, it may also be helpful to divide tests according to tax bracke
 ```{r appendix-fig, ref.label="numerical_pair_matrix", echo=FALSE, fig.width=7.5, fig.height=5, fig.cap=c("Figure 1: Scatterplot Matrix by Sex", "Figure 2: Scatterplot Matrix by Smoker", "Figure 3: Scatterplot Matrix by Region")}
 ```
 
-Figure 4: AIC output for model Selection
+Figure 4: Output for Initial Data Cleaning
+```{r}
+str(ins)
+
+cat("Missing value in each column: ", colSums(is.na(ins)))
+cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
+cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
+```
+
+Figure 5: AIC output for model Selection
 ```{r}
 step(m1, direction="backward")
 ```
