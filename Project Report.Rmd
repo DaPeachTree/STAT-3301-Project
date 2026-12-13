@@ -625,7 +625,7 @@ Prediction Interval Code
 ```{r}
 newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 
-print(predict.lm(m2, newdata = newInput, interval = "prediction"))
+print(predict.lm(m7, newdata = newInput, interval = "prediction"))
 
 
 #graph of confidence and prediction interval:
