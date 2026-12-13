@@ -241,6 +241,7 @@ p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
 (p_sex_smoker | p_bmi_smoker) / p_age_children +
   plot_annotation(title = "Relationships between predictors")
 ```
+
 In the smoker vs. sex plot, males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself. In the BMI vs. smoker plot, there is no clear evidence that smokers differ in typical BMI. In the age vs. number of children plot, median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
 
 ```{r, fig.width=6, fig.height=4}
@@ -303,25 +304,45 @@ ggplot(ins_copy, aes(x = age, y = charges, color = group_so)) +
   )
 ```
 
-# Comparing different models similar to m7
+# Model Selection
 
 ```{r}
-# Trying out some models we brainstormed
+m1 <- lm(charges~., data=ins)
+step(m1, direction="backward")
+```
+
+When we run stepwise regression using backward direction, the best model that
+fits the data is `charges ~ age + bmi + smoker`. We are interested in the interaction between variables, so we further examined 
+models with interaction terms.
+
+```{r}
 m3 <- lm(charges ~ age + bmi + smoker, data = ins)
 m4 <- lm(charges ~ age + I(age^2) + bmi + smoker:bmi, data = ins) 
 m5 <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = ins) 
 m6 <- lm(charges ~ age + bmi + smoker:I(bmi >= 30), data = ins) 
 m7 <- lm(charges ~ age + I(age^2) + bmi + smoker:I(bmi >= 30), data = ins) 
+
+models <- list(m3 = m3, m4 = m4, m5 = m5, m6 = m6, m7 = m7)
+
+comparison <- data.frame(
+  Terms = sapply(models, function(m) length(coef(m)) - 1),
+  R2  = sapply(models, function(m) summary(m)$r.squared),
+  Sigma = sapply(models, sigma),      
+  AIC = sapply(models, AIC),
+  BIC = sapply(models, BIC)
+)
+
+comparison
+```
+
+```{r}
 # ANOVA
 anova(m3, m4, m5, m6, m7)
-# Comparing the R2, AIC, BIC
-R2 = c(summary(m3)$r.squared, summary(m4)$r.squared, summary(m5)$r.squared, summary(m6)$r.squared, summary(m7)$r.squared)
-AIC = c(AIC(m4), AIC(m4), AIC(m5), AIC(m6), AIC(m7))
-BIC = c(BIC(m3), BIC(m4), BIC(m5), BIC(m6), BIC(m7))
-cat("R^2 values for m3: ", R2[1], ", m4: ", R2[2], ", m5: ", R2[3], ", m6: ", R2[4], ", m7: ", R2[5], "\n")
-cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
-cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], ", m7: ", BIC[5], "\n")
+```
 
+We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
+
+```{r}
 # Assumption 2: normally distributed errors (Q-Q plot and error residual distribution)
 plot(m7, which = 2)
 hist(resid(m7), breaks = 30, freq = FALSE, main = "Residuals Histogram")
@@ -343,7 +364,6 @@ boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30),
         main = "Residuals Across All 4 Subgroups")
 
 ```
-We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
 
 For the model, we make several key assumptions:
 - We assume that the data sampled are independent, for example, the same person isn't sampled twice (should be confirmed by checking for duplicates earlier), and there isn't any dependence from factors such as policyholders
@@ -356,39 +376,34 @@ each datapoint in the model based across different predicted costs, along with r
 categorical variables of smoker status and obesity status, along with a group of 4 boxplots for each combination of smoker:obesity interaction. The variances appear roughly
 consistent for all scatterplots and boxplots shown, except for the smoker:obesity interaction, which appears to have more variance. Because of this, we should be mostly okay with this assumption, but must take extra caution when dealing with datapoints where the individual in question is an obese smoker. 
 
-Cross Validation (m7 & m5)
+**Cross Validation (m7 & m5)**:
+
 ```{r}
-squared_error <- c() 
+# Cross validation for m7:
+squared_error_m7 <- c() 
 n <- nrow(ins)
 for(i in 1:n){
   left_out <- ins[-i,]
   mi <- lm(charges ~ age + I(age^2) + smoker + bmi + smoker : I(bmi >= 30), data = left_out)
   yhat <- predict(mi, data.frame(ins[i,]))
-  squared_error[i] <- (yhat - ins$charges[i])^2
+  squared_error_m7[i] <- (yhat - ins$charges[i])^2
 }
-```
-Mean Squared Error (dollars^2):
-```{r}
-mean(squared_error)
-```
-```{r}
-squared_error <- c() 
+cat("Cross validation for m7: \n Mean squared error for m7 (dollars^2): ", mean(squared_error_m7))
+
+# Cross validation for m5:
+squared_error_m5 <- c() 
 n <- nrow(ins)
 for(i in 1:n){
   left_out <- ins[-i,]
   mi <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = left_out) 
   yhat <- predict(mi, data.frame(ins[i,]))
-  squared_error[i] <- (yhat - ins$charges[i])^2
+  squared_error_m5[i] <- (yhat - ins$charges[i])^2
 }
-```
-Mean Squared Error (dollars^2):
-```{r}
-mean(squared_error)
+cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mean(squared_error_m5))
 ```
 This once again suggests that our model is the best fit for our analysis.
 
-
-- We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
+We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
 to-do (Tony): explain what these clusters show
 
@@ -468,17 +483,6 @@ matplot(ages, bounds,
 Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know age, if they smoke, and bmi to determine how much to charge.
-
-
-```{r}
-m1 <- lm(charges~., data=ins)
-step(m1, direction="backward")
-```
-When we run stepwise regression using backward direction, the best model that
-fits the data is `charges ~ age + bmi + smoker`.
-
-We are interested in the interaction between variables, so we further examined 
-models with interaction terms.
 
 
 ```{r}
