@@ -405,13 +405,6 @@ cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mea
 
 We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
-<<<<<<< HEAD
-=======
-We also further examined the smoker term, since there seemed to be a clear difference in charges between those who do not smoke and those who smoke. More specifically, we examined this term's effect on the correlation between bmi and charges. When considering just the non-smokers, the slope between the regressor and response is 12.54 and the R^2 value is 0.521. Therefore, there is little correlation between bmi and charges. However, when considering just the smokers, the slope between the regressor and response is 1422.93 and the R^2 value is 0.8507. In this case, there is a trend between the response and regressor. These two cases indicate that accounting for those who do not smoke and those who smoke will likely allow the insurance company to make more accurate predictions in estimating an individuals total annual healthcare charges.
-
-
-to-do (Tony): explain what these clusters show
->>>>>>> 153909cbfab54d78b23147154012583304200f5a
 
 Looking Deeper into the Quadratic Term
 
@@ -526,7 +519,6 @@ Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. For example, as we saw in our section titled "Looking Deeper into the Smoker Term", there is a clear difference in the slope coefficient and R-squared values between bmi and charges for those who do not smoke versus those who smoke. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know an individual's age, if they smoke, and bmi to determine how much to charge.
 
-<<<<<<< HEAD
 In future models, it may also be helpful to divide tests according to tax brackets using income statements. This way, regressions can be fit with the context that individuals of the same age are able to be charged different amounts. We noticed this may be beneficial in our "Looking Deeper into the Quadratic Term" section, where we analyzed the affect of including the quadratic age term in our final model. We concluded that the age term is beneficial to include in our model. However, a quadratic term may not be truly representative of the correlation between age and charges because it looks as if charges separates into three distinct categories when plotting it against one's age, with each category showing a positive linear correlation.
 
 ```{r}
@@ -561,8 +553,6 @@ comparison <- data.frame(
 comparison
 ```
 
-=======
->>>>>>> 153909cbfab54d78b23147154012583304200f5a
 # Appendix: R Code
 
 ```{r ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
