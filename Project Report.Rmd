@@ -379,7 +379,8 @@ each datapoint in the model based across different predicted costs, along with r
 categorical variables of smoker status and obesity status, along with a group of 4 boxplots for each combination of smoker:obesity interaction. The variances appear roughly
 consistent for all scatterplots and boxplots shown, except for the smoker:obesity interaction, which appears to have more variance. Because of this, we should be mostly okay with this assumption, but must take extra caution when dealing with datapoints where the individual in question is an obese smoker. 
 
-Cross Validation (See Appendix for Code)
+# Cross Validation:
+(See Appendix for Code)
 
 ```{r}
 # Cross validation for m7:
@@ -408,7 +409,7 @@ cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mea
 We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
 
-Looking Deeper into the Quadratic Term
+# Looking Deeper into the Quadratic Term
 
 ```{r warning=FALSE, message=FALSE}
 # Plot charges into three categories
@@ -456,7 +457,7 @@ cat("AIC values for m3: ", aic_vals[1], ", m4: ", aic_vals[2], ", m5: ", aic_val
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 ```
 
-Looking Deeper into the Smoker Term
+# Looking Deeper into the Smoker Term
 
 ```{r}
 ## Plot bmi by charges separately for non-smoker and smoker
@@ -517,43 +518,11 @@ matplot(ages, bounds,
         main = "Predicted charges by age (smoker, BMI = 33)")
 ```
 
-Should Smokers have an increased premium?
+# Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. For example, as we saw in our section titled "Looking Deeper into the Smoker Term", there is a clear difference in the slope coefficient and R-squared values between bmi and charges for those who do not smoke versus those who smoke. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know an individual's age, if they smoke, and bmi to determine how much to charge.
 
 In future models, it may also be helpful to divide tests according to tax brackets using income statements. This way, regressions can be fit with the context that individuals of the same age are able to be charged different amounts. We noticed this may be beneficial in our "Looking Deeper into the Quadratic Term" section, where we analyzed the affect of including the quadratic age term in our final model. We concluded that the age term is beneficial to include in our model. However, a quadratic term may not be truly representative of the correlation between age and charges because it looks as if charges separates into three distinct categories when plotting it against one's age, with each category showing a positive linear correlation.
-
-```{r}
-m1 <- lm(charges~., data=ins)
-step(m1, direction="backward")
-```
-When we run stepwise regression using backward direction, the best model that
-fits the data is `charges ~ age + bmi + smoker`.
-
-We are interested in the interaction between variables, so we further examined 
-models with interaction terms.
-
-
-```{r}
-models <- list(
-  m_full = lm(charges ~ age + sex + bmi + children + smoker + region, data = ins), 
-  m3 = lm(charges ~ age + bmi + smoker, data = ins),                           
-  m4 = lm(charges ~ age + bmi * smoker, data = ins),                           
-  m5 = lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins),                   
-  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins),   
-  m7 = lm(charges ~ age + I(age^2) + smoker + smoker : I(bmi >= 30), data = ins)
-)
-
-comparison <- data.frame(
-  Model   = names(models),
-  Terms   = sapply(models, function(m) length(coef(m)) - 1),
-  Adj_R2  = sapply(models, function(m) summary(m)$adj.r.squared),
-  AIC     = sapply(models, AIC),
-  BIC     = sapply(models, BIC)
-)
-
-comparison
-```
 
 # Appendix: R Code
 
