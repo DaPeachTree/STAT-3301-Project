@@ -15,21 +15,17 @@ library(tidyverse)
 library(patchwork)
 ```
 
-# Introduction and Data Description
+# Introduction and Data Cleaning
 
 To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. 
 
 This study models yearly medical charges to the insurer (charges, USD) as a function of: policyholder age (age, years), sex (sex, categorical), body mass index (bmi, $\frac{kg}{m^2}$), dependents covered (children, categorical), smoking status (smoker, categorical), geographic region (region).
 
-# Data Loading and Cleaning
-
 ```{r}
 ins <- read_excel(here("data", "Group8.xlsx"))
 ```
 
-The dataset has 200 observations and 8 variables, one row per insurance policy. 
-
-R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
+The dataset has 200 observations and 8 variables, one row per insurance policy. R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
 
 We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. 
 
