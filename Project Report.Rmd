@@ -19,25 +19,12 @@ library(patchwork)
 
 To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. 
 
-This study models yearly medical charges to the insurer (charges, USD) as a function of:
-
-* policyholder age (age, years)
-
-* sex (sex, categorical)
-
-* body mass index (bmi, $\frac{kg}{m^2}$)
-
-* dependents covered (children, categorical)
-
-* smoking status (smoker, categorical) 
-
-* geographic region (region)
+This study models yearly medical charges to the insurer (charges, USD) as a function of: policyholder age (age, years), sex (sex, categorical), body mass index (bmi, $\frac{kg}{m^2}$), dependents covered (children, categorical), smoking status (smoker, categorical), geographic region (region).
 
 # Data Loading and Cleaning
 
 ```{r}
 ins <- read_excel(here("data", "Group8.xlsx"))
-head(ins)
 str(ins)
 ```
 
@@ -140,6 +127,7 @@ p_bmi <- ggplot(ins, aes(bmi)) +
 (p_age | p_bmi) +
   plot_annotation(title = "Distributions of numeric variables")
 ```
+
 *Summary of findings*: 
 
 For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the early ages but decreases down to a roughly uniform distribution.
@@ -343,6 +331,11 @@ anova(m3, m4, m5, m6, m7)
 We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
 
 ```{r}
+old_par <- par(
+  mfrow = c(3, 3),
+  oma = c(5, 0, 0, 0)
+)
+
 # Assumption 2: normally distributed errors (Q-Q plot and error residual distribution)
 plot(m7, which = 2)
 hist(resid(m7), breaks = 30, freq = FALSE, main = "Residuals Histogram")
@@ -355,15 +348,23 @@ plot(ins$age, resid(m7),
      main = "Residuals vs. Age")
 boxplot(resid(m7) ~ ins$smoker, 
         xlab = "Smoker", ylab = "Residuals", 
-        main = "Residuals by Smoker Status")
+        main = "Residuals by\nSmoker Status")
 boxplot(resid(m7) ~ I(ins$bmi >= 30), 
         xlab = "BMI >= 30", ylab = "Residuals", 
-        main = "Residuals by Obesity Status")
+        main = "Residuals by\nObesity Status")
+plot.new()
 boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30), 
-        xlab = "Smoker : BMI >= 30", ylab = "Residuals",
-        main = "Residuals Across All 4 Subgroups")
+        xlab = "", ylab = "",
+        main = "Residuals Across\nAll 4 Subgroups",
+        las = 2)
+mtext("Residuals", side = 2, line = 3.8, cex = 0.8) 
+mtext("Smoker : BMI >= 30", side = 1, line = 6, cex = 0.8)
+
+par(old_par)
 
 ```
+
+We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
 
 For the model, we make several key assumptions:
 - We assume that the data sampled are independent, for example, the same person isn't sampled twice (should be confirmed by checking for duplicates earlier), and there isn't any dependence from factors such as policyholders
@@ -405,9 +406,13 @@ This once again suggests that our model is the best fit for our analysis.
 
 We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
+We also further examined the smoker term, since there seemed to be a clear difference in charges between those who do not smoke and those who smoke. More specifically, we examined this term's effect on the correlation between bmi and charges. When considering just the non-smokers, the slope between the regressor and response is 12.54 and the R^2 value is 0.521. Therefore, there is little correlation between bmi and charges. However, when considering just the smokers, the slope between the regressor and response is 1422.93 and the R^2 value is 0.8507. In this case, there is a trend between the response and regressor. These two cases indicate that accounting for those who do not smoke and those who smoke will likely allow the insurance company to make more accurate predictions in estimating an individuals total annual healthcare charges.
+
+
 to-do (Tony): explain what these clusters show
 
 Looking Deeper into the Quadratic Term
+
 ```{r}
 # Plot charges into three categories
 plot(x = ins$age, y = ins$charges,
@@ -446,14 +451,49 @@ c_low <- anova(m5_charge_low, m7_charge_low)
 c_med <- anova(m5_charge_med, m7_charge_med)
 c_high <- anova(m5_charge_high, m7_charge_high)
 
-cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
+aic_vals <- c(AIC(m3), AIC(m4), AIC(m5), AIC(m6), AIC(m7))
+
+cat("AIC values for m3: ", aic_vals[1], ", m4: ", aic_vals[2], ", m5: ", aic_vals[3],
+", m6: ", aic_vals[4], ", m7: ", aic_vals[5], "\n")
 
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
+```
 
+Looking Deeper into the Smoker Term
+
+```{r}
+## Plot bmi by charges separately for non-smoker and smoker
+ggplot(data = ins, aes(x = bmi, y = charges, color = smoker)) +
+  geom_point() +
+  facet_wrap("smoker")
+
+## Split datasets into non-smoker and smoker
+ins_no_smoker <- ins |> 
+  filter(smoker == "no")
+ins_smoker <- ins |> 
+  filter(smoker == "yes")
+
+m7_no_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_no_smoker)
+m7_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_smoker)
+summary(m7_smoker)
+
+no_smoker_coeff <- m7_no_smoker$coefficients[3]
+no_smoker_rSquared <- summary(m7_no_smoker)$r.squared
+smoker_coeff <- m7_smoker$coefficients[3]
+smoker_rSquared <- summary(m7_smoker)$r.squared
+
+cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
+    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_no_smoker)$r.squared, 
+    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_smoker)$r.squared)
 ```
 
 
-Prediction Interval Code
+# Prediction
+
+**Prediction interval**:
+
 ```{r}
 newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 
@@ -483,28 +523,6 @@ matplot(ages, bounds,
 Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know age, if they smoke, and bmi to determine how much to charge.
-
-
-```{r}
-models <- list(
-  m_full = lm(charges ~ age + sex + bmi + children + smoker + region, data = ins), 
-  m3 = lm(charges ~ age + bmi + smoker, data = ins),                           
-  m4 = lm(charges ~ age + bmi * smoker, data = ins),                           
-  m5 = lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins),                   
-  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins),   
-  m7 = lm(charges ~ age + I(age^2) + smoker + smoker : I(bmi >= 30), data = ins)
-)
-
-comparison <- data.frame(
-  Model   = names(models),
-  Terms   = sapply(models, function(m) length(coef(m)) - 1),
-  Adj_R2  = sapply(models, function(m) summary(m)$adj.r.squared),
-  AIC     = sapply(models, AIC),
-  BIC     = sapply(models, BIC)
-)
-
-comparison
-```
 
 # Appendix: R Code
 
