@@ -417,8 +417,6 @@ m7_charge_high <- lm(charges ~ age + bmi + I(age^2), data = ins_high)
 c_low <- anova(m5_charge_low, m7_charge_low)
 c_med <- anova(m5_charge_med, m7_charge_med)
 c_high <- anova(m5_charge_high, m7_charge_high)
-
-cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 ```
 
 Within our bivariate analysis section, we analyzed a scatterplot of the change of charges with age, colored by smoker status. In this graph, we also included two lines to illustrate that the data appears to separate into three categories, each with an approximately positive linear correlation. In this section, we split the data into three categories based on these separating lines. The categories were titled "low," "med," and "high," to represent the various categories of increasing charges. Then, models m5 and m7 were compared for each category, to test whether the quadratic age term was beneficial to include in the model for each situation. The p-values for each comparison is as follows: low - 0.548, med - 0.00405, and high - 0.314. Since the p-values were above our significance level of $\alpha = 0.05$ for the "low" and "high" groups, but below our significance level for the "med" group, we fail to reject the null hypothesis in the first two cases and reject it in the third case. In other words, we determine that our quadratic term is not beneficial to include in the "low" and "high" groups, but is beneficial to include in the "med" group. 
@@ -438,12 +436,6 @@ no_smoker_coeff <- m7_no_smoker$coefficients[3]
 no_smoker_rSquared <- summary(m7_no_smoker)$r.squared
 smoker_coeff <- m7_smoker$coefficients[3]
 smoker_rSquared <- summary(m7_smoker)$r.squared
-
-cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
-    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_no_smoker)$r.squared, 
-    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_smoker)$r.squared)
 ```
 
 
@@ -494,7 +486,6 @@ In future models, it may also be helpful to divide tests according to tax bracke
 Figure 4: Output for Initial Data Cleaning
 ```{r}
 str(ins)
-
 cat("Missing value in each column: ", colSums(is.na(ins)))
 cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
 cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
@@ -504,3 +495,15 @@ Figure 5: AIC output for model Selection
 ```{r}
 step(m1, direction="backward")
 ```
+
+Figure 6: Output for Quadratic Term and Smoker Term Analysis
+```{r}
+cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
+
+cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
+    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_no_smoker)$r.squared, 
+    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_smoker)$r.squared)
+```
+
