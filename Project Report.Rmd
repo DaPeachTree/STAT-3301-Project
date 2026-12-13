@@ -435,64 +435,6 @@ p_age_so
 ```
 
 
-# Model Selection:
-
-```{r}
-#Forward/Backward Selection
-m1 <- lm(charges~., data=ins)
-step(m1, direction="forward")
-m2<-step(m1, direction="backward")
-step(m1, direction="both")
-
-#Bayesian and Akaike Information Criterion
-BIC(m1)
-BIC(m2)
-AIC(m1)
-AIC(m2)
-
-#Need to decide which predictors to use
-#Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
-#Backwards recommends age + bmi + smoker with lower BIC/AIC
-
-plot(ins$age, ins$charges) 
-abline(lm(charges~age, data=ins))
-plot(ins$bmi, ins$charges)
-plot(ins$children, ins$charges)
-
-# Charges vs. age and charges vs. bmi seem to have a relationship
-# Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
-```
-
-
-# Model Selection:
-
-```{r}
-#Forward/Backward Selection
-m1 <- lm(charges~., data=ins)
-step(m1, direction="forward")
-m2<-step(m1, direction="backward")
-step(m1, direction="both")
-
-#Bayesian and Akaike Information Criterion
-BIC(m1)
-BIC(m2)
-AIC(m1)
-AIC(m2)
-
-#Need to decide which predictors to use
-#Forwards recommends ID + age + sex + bmi + children + smoker + region but has higher BIC/AIC
-#Backwards recommends age + bmi + smoker with lower BIC/AIC
-
-plot(ins$age, ins$charges) 
-abline(lm(charges~age, data=ins))
-plot(ins$bmi, ins$charges)
-plot(ins$children, ins$charges)
-
-# Charges vs. age and charges vs. bmi seem to have a relationship
-# Splitting by smoker shows a split on the graphs of charges vs. age and charges vs. bmi
-```
-
-
 # Comparing different models similar to m7
 
 ```{r}
