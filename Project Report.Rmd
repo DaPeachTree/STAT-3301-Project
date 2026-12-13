@@ -70,7 +70,7 @@ p_charge
 
 *Summary of findings*:
 
-For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. (TODO: graph this and find a way to deal with it). The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
+For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
 
 
 ## Numerical variables:
