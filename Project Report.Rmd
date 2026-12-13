@@ -180,6 +180,26 @@ for (i in seq_along(categorical_vars)) {
 }
 ```
 
+```{r, fig.width=7, fig.height=3.5W}
+palette_colors <- c("red", "blue", "darkgreen", "orange")
+groups <- as.factor(ins[["smoker"]])
+group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
+
+pairs(ins[, c("charges", "age", "bmi", "children")],
+      main = "Scatterplot Matrix Colored by smoker",
+      pch = 19,
+      col = group_colors,
+      oma = c(3, 3, 5, 15))
+
+# Add legend outside the right edge
+par(xpd = TRUE)
+legend("right",
+       legend = levels(groups),
+       col = palette_colors[1:nlevels(groups)],
+       pch = 19,
+       title = "smoker")
+```
+
 ```{r, fig.width=5, fig.height=4}
 p_sex_smoker <- ins |>
   group_by(sex) |>
@@ -236,7 +256,7 @@ only a couple non-smoker datapoints that could be considered in this line.
 
 We can group individuals in the dataset into four groups: smoker-obese, smoker-not obese, non-smoker-obese, non-smoker-not obese. 
 
-```{r, fig.width=6, fig.height=4}
+```{r, fig.width=8, fig.height=3}
 ins_copy <- ins
 
 ins_copy$group_so <- factor(paste(
