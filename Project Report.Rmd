@@ -430,7 +430,6 @@ ins_smoker <- ins |>
 
 m7_no_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_no_smoker)
 m7_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_smoker)
-summary(m7_smoker)
 
 no_smoker_coeff <- m7_no_smoker$coefficients[3]
 no_smoker_rSquared <- summary(m7_no_smoker)$r.squared
