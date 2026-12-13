@@ -449,6 +449,8 @@ for(i in 1:n){
 }
 Mean Squared Error (dollars^2):
 mean(squared_error)
+
+This once again suggests that our model is the best fit for our analysis.
 ```
 
 - We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
