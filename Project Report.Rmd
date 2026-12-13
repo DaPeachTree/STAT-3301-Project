@@ -523,38 +523,6 @@ An increased premium for smokers is justified because of information derived fro
 
 In future models, it may also be helpful to divide tests according to tax brackets using income statements. This way, regressions can be fit with the context that individuals of the same age are able to be charged different amounts. We noticed this may be beneficial in our "Looking Deeper into the Quadratic Term" section, where we analyzed the affect of including the quadratic age term in our final model. We concluded that the age term is beneficial to include in our model. However, a quadratic term may not be truly representative of the correlation between age and charges because it looks as if charges separates into three distinct categories when plotting it against one's age, with each category showing a positive linear correlation.
 
-```{r}
-m1 <- lm(charges~., data=ins)
-step(m1, direction="backward")
-```
-When we run stepwise regression using backward direction, the best model that
-fits the data is `charges ~ age + bmi + smoker`.
-
-We are interested in the interaction between variables, so we further examined 
-models with interaction terms.
-
-
-```{r}
-models <- list(
-  m_full = lm(charges ~ age + sex + bmi + children + smoker + region, data = ins), 
-  m3 = lm(charges ~ age + bmi + smoker, data = ins),                           
-  m4 = lm(charges ~ age + bmi * smoker, data = ins),                           
-  m5 = lm(charges ~ age + bmi + smoker * I(bmi >= 30), data = ins),                   
-  m6 = lm(charges ~ age + I(age^2) + bmi + smoker * I(bmi >= 30), data = ins),   
-  m7 = lm(charges ~ age + I(age^2) + smoker + smoker : I(bmi >= 30), data = ins)
-)
-
-comparison <- data.frame(
-  Model   = names(models),
-  Terms   = sapply(models, function(m) length(coef(m)) - 1),
-  Adj_R2  = sapply(models, function(m) summary(m)$adj.r.squared),
-  AIC     = sapply(models, AIC),
-  BIC     = sapply(models, BIC)
-)
-
-comparison
-```
-
 # Appendix: R Code
 
 ```{r ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
