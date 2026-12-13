@@ -532,13 +532,6 @@ Should Smokers have an increased premium?
 
 An increased premium for smokers is justified because of information derived from the regression. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know age, if they smoke, and bmi to determine how much to charge.
 
-```{r}
-summary(m7)
-```
-
-Looking at the summary of our linear model and our alpha level, we can see the betas associated with smoking should be included (especially noting how there is no smoker with a bmi >= 30). This summary also reflects the validation of our betas from the anova testing.
-
-
 
 ```{r}
 m1 <- lm(charges~., data=ins)
