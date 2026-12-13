@@ -14,23 +14,19 @@ library(tidyverse)
 library(patchwork)
 ```
 
-# Introduction and Data Description
+# Introduction and Data Cleaning
 
 To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. 
 
 This study models yearly medical charges to the insurer (charges, USD) as a function of: policyholder age (age, years), sex (sex, categorical), body mass index (bmi, $\frac{kg}{m^2}$), dependents covered (children, categorical), smoking status (smoker, categorical), geographic region (region).
 
-# Data Loading and Cleaning
-
 ```{r}
 ins <- read_excel(here("data", "Group8.xlsx"))
 ```
 
-The dataset has 200 observations and 8 variables, one row per insurance policy. 
+The dataset has 200 observations and 8 variables, one row per insurance policy. R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
 
-R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric.
-
-We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. 
+We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. Finally, We checked for missing values in the table and determined that there are no missing values.
 
 ```{r}
 ins <- ins |> 
@@ -41,15 +37,6 @@ ins <- ins |>
     age      = as.integer(age),
     children = as.integer(children)
   )
-
-str(ins)
-```
-We check for missing values in the table:
-
-```{r}
-cat("Missing value in each column: ", colSums(is.na(ins)))
-cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
-cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
 ```
 
 # Exploratory Data Analysis:
@@ -441,8 +428,6 @@ m7_charge_high <- lm(charges ~ age + bmi + I(age^2), data = ins_high)
 c_low <- anova(m5_charge_low, m7_charge_low)
 c_med <- anova(m5_charge_med, m7_charge_med)
 c_high <- anova(m5_charge_high, m7_charge_high)
-
-cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 ```
 
 Within our bivariate analysis section, we analyzed a scatterplot of the change of charges with age, colored by smoker status. In this graph, we also included two lines to illustrate that the data appears to separate into three categories, each with an approximately positive linear correlation. In this section, we split the data into three categories based on these separating lines. The categories were titled "low," "med," and "high," to represent the various categories of increasing charges. Then, models m5 and m7 were compared for each category, to test whether the quadratic age term was beneficial to include in the model for each situation. The p-values for each comparison is as follows: low - 0.548, med - 0.00405, and high - 0.314. Since the p-values were above our significance level of $\alpha = 0.05$ for the "low" and "high" groups, but below our significance level for the "med" group, we fail to reject the null hypothesis in the first two cases and reject it in the third case. In other words, we determine that our quadratic term is not beneficial to include in the "low" and "high" groups, but is beneficial to include in the "med" group. 
@@ -456,18 +441,11 @@ ins_smoker <- ins |>
 
 m7_no_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_no_smoker)
 m7_smoker <- lm(charges ~ age + bmi + I(age^2), data = ins_smoker)
-summary(m7_smoker)
 
 no_smoker_coeff <- m7_no_smoker$coefficients[3]
 no_smoker_rSquared <- summary(m7_no_smoker)$r.squared
 smoker_coeff <- m7_smoker$coefficients[3]
 smoker_rSquared <- summary(m7_smoker)$r.squared
-
-cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
-    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_no_smoker)$r.squared, 
-    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_smoker)$r.squared)
 ```
 
 
@@ -515,7 +493,27 @@ In future models, it may also be helpful to divide tests according to tax bracke
 ```{r appendix-fig, ref.label="numerical_pair_matrix", echo=FALSE, fig.width=7.5, fig.height=5, fig.cap=c("Figure 1: Scatterplot Matrix by Sex", "Figure 2: Scatterplot Matrix by Smoker", "Figure 3: Scatterplot Matrix by Region")}
 ```
 
-Figure 4: AIC output for model Selection
+Figure 4: Output for Initial Data Cleaning
+```{r}
+str(ins)
+cat("Missing value in each column: ", colSums(is.na(ins)))
+cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
+cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
+```
+
+Figure 5: AIC output for model Selection
 ```{r}
 step(m1, direction="backward")
 ```
+
+Figure 6: Output for Quadratic Term and Smoker Term Analysis
+```{r}
+cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
+
+cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
+    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_no_smoker)$r.squared, 
+    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_smoker)$r.squared)
+```
+
