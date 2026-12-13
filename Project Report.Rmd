@@ -408,7 +408,7 @@ We previously determined that a quadratic term for age was beneficial to include
 
 Looking Deeper into the Quadratic Term
 
-```{r}
+```{r warning=FALSE, message=FALSE}
 # Plot charges into three categories
 plot(x = ins$age, y = ins$charges,
      xaxis = "Age", yaxis = "Charges", main = "Charges versus Age")
