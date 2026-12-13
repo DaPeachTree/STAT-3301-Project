@@ -180,7 +180,7 @@ for (i in seq_along(categorical_vars)) {
 }
 ```
 
-```{r, fig.width=7, fig.height=3.5W}
+```{r, fig.width=7, fig.height=3.5}
 palette_colors <- c("red", "blue", "darkgreen", "orange")
 groups <- as.factor(ins[["smoker"]])
 group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
