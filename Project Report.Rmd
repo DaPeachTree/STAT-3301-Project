@@ -375,7 +375,7 @@ p_age_so
 
 # Comparing different models similar to m7
 
-```{r}
+```{r, fig.width=6, fig.height=6}
 # Trying out some models we brainstormed
 m3 <- lm(charges ~ age + bmi + smoker, data = ins)
 m4 <- lm(charges ~ age + I(age^2) + bmi + smoker:bmi, data = ins) 
@@ -392,6 +392,11 @@ cat("R^2 values for m3: ", R2[1], ", m4: ", R2[2], ", m5: ", R2[3], ", m6: ", R2
 cat("AIC values for m3: ", AIC[1], ", m4: ", AIC[2], ", m5: ", AIC[3], ", m6: ", AIC[4], ", m7: ", AIC[5], "\n")
 cat("BIC values for m3: ", BIC[1], ", m4: ", BIC[2], ", m5: ", BIC[3], ", m6: ", BIC[4], ", m7: ", BIC[5], "\n")
 
+old_par <- par(
+  mfrow = c(3, 3),
+  oma = c(5, 0, 0, 0)
+)
+
 # Assumption 2: normally distributed errors (Q-Q plot and error residual distribution)
 plot(m7, which = 2)
 hist(resid(m7), breaks = 30, freq = FALSE, main = "Residuals Histogram")
@@ -404,15 +409,22 @@ plot(ins$age, resid(m7),
      main = "Residuals vs. Age")
 boxplot(resid(m7) ~ ins$smoker, 
         xlab = "Smoker", ylab = "Residuals", 
-        main = "Residuals by Smoker Status")
+        main = "Residuals by\nSmoker Status")
 boxplot(resid(m7) ~ I(ins$bmi >= 30), 
         xlab = "BMI >= 30", ylab = "Residuals", 
-        main = "Residuals by Obesity Status")
+        main = "Residuals by\nObesity Status")
+plot.new()
 boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30), 
-        xlab = "Smoker : BMI >= 30", ylab = "Residuals",
-        main = "Residuals Across All 4 Subgroups")
+        xlab = "", ylab = "",
+        main = "Residuals Across\nAll 4 Subgroups",
+        las = 2)
+mtext("Residuals", side = 2, line = 3.8, cex = 0.8) 
+mtext("Smoker : BMI >= 30", side = 1, line = 6, cex = 0.8)
+
+par(old_par)
 
 ```
+
 We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
 
 For the model, we make several key assumptions:
