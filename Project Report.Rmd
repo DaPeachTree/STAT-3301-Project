@@ -377,32 +377,31 @@ each datapoint in the model based across different predicted costs, along with r
 categorical variables of smoker status and obesity status, along with a group of 4 boxplots for each combination of smoker:obesity interaction. The variances appear roughly
 consistent for all scatterplots and boxplots shown, except for the smoker:obesity interaction, which appears to have more variance. Because of this, we should be mostly okay with this assumption, but must take extra caution when dealing with datapoints where the individual in question is an obese smoker. 
 
-**Cross Validation (m7 & m5)**:
+Cross Validation (See Appendix for Code)
 
 ```{r}
 # Cross validation for m7:
-squared_error_m7 <- c() 
+squared_error_m7 <- c()
 n <- nrow(ins)
-for(i in 1:n){
-  left_out <- ins[-i,]
-  mi <- lm(charges ~ age + I(age^2) + smoker + bmi + smoker : I(bmi >= 30), data = left_out)
-  yhat <- predict(mi, data.frame(ins[i,]))
+for (i in 1:n) {
+  left_out <- ins[-i, ]
+  mi <- lm(charges ~ age + I(age^2) + smoker + bmi + smoker:I(bmi >= 30), data = left_out)
+  yhat <- predict(mi, data.frame(ins[i, ]))
   squared_error_m7[i] <- (yhat - ins$charges[i])^2
 }
 cat("Cross validation for m7: \n Mean squared error for m7 (dollars^2): ", mean(squared_error_m7))
 
 # Cross validation for m5:
-squared_error_m5 <- c() 
+squared_error_m5 <- c()
 n <- nrow(ins)
-for(i in 1:n){
-  left_out <- ins[-i,]
-  mi <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = left_out) 
-  yhat <- predict(mi, data.frame(ins[i,]))
+for (i in 1:n) {
+  left_out <- ins[-i, ]
+  mi <- lm(charges ~ age + I(age^2) + smoker:I(bmi >= 30), data = left_out)
+  yhat <- predict(mi, data.frame(ins[i, ]))
   squared_error_m5[i] <- (yhat - ins$charges[i])^2
 }
 cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mean(squared_error_m5))
 ```
-This once again suggests that our model is the best fit for our analysis.
 
 We previously determined that a quadratic term for age was beneficial to include in our model. While the results from BIC, AIC, and anova analysis support this conclusion, there is reason to be skeptical that the quadratic term may be fitting to a trend that should not be there. This may be seen in our exploratory data analysis, in which we noticed that age and charges seem to be strongly positively correlated. However, there also appears to be three distinct categories based on charges. In other words, creating a model with three separate fits may allow for better predictions of how an individuals age affects charges. Now, we briefly return to our quadratic term. Including a quadratic term in our model is statistically beneficial, but this may only be a result of the age data not being properly clustered.
 
