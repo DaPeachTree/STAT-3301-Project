@@ -386,6 +386,12 @@ cat("\nCross validation for m5: \n Mean squared error for m5 (dollars^2): ", mea
 
 # Looking Deeper into the Quadratic Term and Smoker Term
 
+Within our bivariate analysis section, we analyzed a scatterplots of the change of charges with age and the changes of charges with bmi, each colored by smoker status. The first graph provided us insights that charges data may have three clear groups when plotted with age on the horizontal axis, and each graph indicated that smoker status is clustered for each of age and bmi. Each of these points will be further discussed below.
+
+Our charge by age graph included two lines to illustrate that the data appears to separate into three groups, each with an approximately positive linear correlation. To look further into this trend, we split the data into three groups, titled "low," "med," and "high," to represent the various groups of increasing charges. Then, models m5 and m7 were compared for each category. The p-values for each comparison is as follows: "low" - 0.548, "med" - 0.00405, and high - "0.314". Since the p-values were above our significance level of $\alpha = 0.05$ for the "low" and "high" groups, but below our significance level for the "med" group, we fail to reject the null hypothesis in the first two cases and reject it in the third case. In other words, we determine that our quadratic term is not beneficial to include in the "low" and "high" groups, but is beneficial to include in the "med" group.
+
+In our charge by bmi graph, we split the data into groups of non-smokers and smokers. Since these datasets are of different sizes, their fitted models could not be directly compared with an anova test. Therefore, we summarized the results of each model and reported the slope coefficient and R-squared values for each. The values are as follows, for the non-smokers and smokers groups, respectively: coefficient - 12.54, R-Squared - 0.52, and coefficient - 1422.93, R-Squared - 0.85. From these values, we can see that there is a far stronger positive correlation among bmi and charges in the set of smokers versus the set of non-smokers.
+
 ```{r warning=FALSE, message=FALSE}
 # Split charges categories
 ins_charges_categories <- ins |> 
@@ -419,8 +425,6 @@ c_low <- anova(m5_charge_low, m7_charge_low)
 c_med <- anova(m5_charge_med, m7_charge_med)
 c_high <- anova(m5_charge_high, m7_charge_high)
 ```
-
-Within our bivariate analysis section, we analyzed a scatterplot of the change of charges with age, colored by smoker status. In this graph, we also included two lines to illustrate that the data appears to separate into three categories, each with an approximately positive linear correlation. In this section, we split the data into three categories based on these separating lines. The categories were titled "low," "med," and "high," to represent the various categories of increasing charges. Then, models m5 and m7 were compared for each category, to test whether the quadratic age term was beneficial to include in the model for each situation. The p-values for each comparison is as follows: low - 0.548, med - 0.00405, and high - 0.314. Since the p-values were above our significance level of $\alpha = 0.05$ for the "low" and "high" groups, but below our significance level for the "med" group, we fail to reject the null hypothesis in the first two cases and reject it in the third case. In other words, we determine that our quadratic term is not beneficial to include in the "low" and "high" groups, but is beneficial to include in the "med" group. 
 
 ```{r}
 ## Split datasets into non-smoker and smoker
@@ -471,9 +475,9 @@ matplot(ages, bounds,
 
 # Should Smokers have an increased premium?
 
-An increased premium for smokers is justified because of information derived from the regression. For example, as we saw in our section titled "Looking Deeper into the Smoker Term", there is a clear difference in the slope coefficient and R-squared values between bmi and charges for those who do not smoke versus those who smoke. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know an individual's age, if they smoke, and bmi to determine how much to charge.
+An increased premium for smokers is justified because of information derived from the regression, a trend that we noticed in our "Looking Deeper into the Quadratic Terma and Smoker Term" section. However, smoking must not be the only reason to charge an increased premium due to the existence of other variables having a correlation with the outcome. If we limit ourselves to only looking at smoking, we ignore other significant information and inhibit our decision making. With the context of our model and its use, it would be most helpful to know an individual's age, if they smoke, and bmi to determine how much to charge.
 
-In future models, it may also be helpful to divide tests according to tax brackets using income statements. This way, regressions can be fit with the context that individuals of the same age are able to be charged different amounts. We noticed this may be beneficial in our "Looking Deeper into the Quadratic Term" section, where we analyzed the affect of including the quadratic age term in our final model. We concluded that the age term is beneficial to include in our model. However, a quadratic term may not be truly representative of the correlation between age and charges because it looks as if charges separates into three distinct categories when plotting it against one's age, with each category showing a positive linear correlation.
+In future models, it may also be helpful to divide tests according to tax brackets using income statements, a trend that we observed in our "Looking Deeper into the Quadratic Term and Smoker Term" section. This way, regressions can be fit with the context that individuals of the same age are able to be charged different amounts.
 
 # Appendix: R Code
 
