@@ -4,11 +4,11 @@ author: "Dimitri Panagis, Charles Sirichoktanasup, An Tran, Tony Stabile"
 date: "2026-12-08"
 output: pdf_document
 linestretch: 2
-geometry: margin=0.25in
+geometry: margin=0.5in
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+knitr::opts_chunk$set(echo = FALSE)
 library(readxl)
 library(here)
 library(tidyverse)
@@ -19,13 +19,11 @@ library(patchwork)
 
 To establish reasonable health insurance premiums, we must quantify how policyholder demographics and health behavior drive medical claims. This study models yearly medical charges to the insurer (charges, USD) as a function of: policyholder age (age, years), sex (sex, categorical), body mass index (bmi, $\frac{kg}{m^2}$), dependents covered (children, categorical), smoking status (smoker, categorical), geographic region (region).
 
-```{r}
-ins <- read_excel(here("data", "Group8.xlsx"))
-```
-
 The dataset has 200 observations and 8 variables, one row per insurance policy. R imported four columns as numeric (ID, age, bmi, children), three as character (sex, smoker, region), and the response column (charges) as numeric. We convert sex, smoker, region to factors since these columns should be categorical. For sex, "no" is set as the reference group. We also convert age, children to integers since they are whole-number counts. BMI and charges are continuous and stay numeric. Finally, We checked for missing values in the table and determined that there are no missing values.
 
 ```{r}
+ins <- read_excel(here("data", "Group8.xlsx"))
+
 ins <- ins |> 
   mutate(
     sex      = factor(sex),
@@ -34,209 +32,128 @@ ins <- ins |>
     age      = as.integer(age),
     children = as.integer(children)
   )
+
 ```
+
 
 # Exploratory Data Analysis:
 
-## Response variable (charges):
-
 ```{r}
-summary(ins$charges)
-```
-```{r, fig.width=4, fig.height=1.5}
-p_charge <- ggplot(ins, aes(charges)) +
+# Numeric summary table
+num_cols <- c("age", "bmi", "children", "charges")
+num_summary <- t(sapply(ins[num_cols], function(x) {
+  c(Mean = mean(x), SD = sd(x), Min = min(x), Median = median(x), Max = max(x))
+}))
+round(num_summary, 2)
+
+# Figure 1: univariate distributions
+f1_charges <- ggplot(ins, aes(charges / 1000)) +
   geom_histogram(bins = 30, fill = "darkred", color = "white") +
-  labs(title = "Figure 1. Medical charges", x= "USD", y = "Count")
+  labs(title = "Charges", x = "Charges ($1,000s)", y = "Count")
 
-p_charge
-```
+f1_age <- ggplot(ins, aes(age)) +
+  geom_histogram(binwidth = 2, fill = "darkred", color = "white") +
+  labs(title = "Age", x = "Age (years)", y = "Count")
 
-*Summary of findings*:
-
-For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs.
-
-
-## Numerical variables:
-
-```{r}
-num_cols <- c("age", "bmi")
-
-num_summary <- sapply(ins[num_cols], function(x) {
-  c(
-    Mean   = round(mean(x), 2),
-    SD     = round(sd(x), 2),
-    Min    = round(min(x), 2),
-    Median = round(median(x), 2),
-    IQR    = round(IQR(x), 2),
-    Max    = round(max(x), 2)
-  )
-})
-print(t(num_summary))
-```
-```{r, fig.width=8, fig.height=2}
-p_age <- ggplot(ins, aes(age)) +
-  geom_histogram(bins = 30, fill = "darkred", color = "white") + 
-  labs(title = "Age", x = "Age (Years)", y = "Count")
-
-p_bmi <- ggplot(ins, aes(bmi)) + 
-  geom_histogram(bins = 30, fill = "darkred", color = "white") +
+f1_bmi <- ggplot(ins, aes(bmi)) +
+  geom_histogram(binwidth = 2, fill = "darkred", color = "white") +
+  geom_vline(xintercept = 30, linetype = "dashed") +
   labs(title = "BMI", x = "BMI (kg/m^2)", y = "Count")
 
-(p_age | p_bmi) +
-  plot_annotation(title = "Figure 2. Distributions of numeric variables")
-```
-
-*Summary of findings*: 
-
-For age, policyholders range from being 18 years old to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the early ages but decreases down to a roughly uniform distribution. For BMI, this distribution is roughly symmetric and bell-shaped. With the median of 30, half of the individuals are in the obesity range. The BMIs of the policyholder range from 17.8 to 47.6. The standard deviation of BMI is 14.72. The mean is 30.85, and the median is 29.86, signifying that the distribution is roughly symmetric. From the histogram, we can see that the distribution looks approximately normal. 
-
-## Categorical variables:
-
-```{r}
-cat_cols <- c("sex", "smoker", "children", "region")
-
-for (col in cat_cols) {
-  counts <- table(ins[[col]])
-  pcts   <- round(100 * prop.table(counts), 1)
-  items  <- paste0(names(counts), ": ", counts, " (", pcts, "%)")
-  cat(col, "->", paste(items, collapse = ", "), "\n")
-}
-```
-```{r, fig.width=8, fig.height=2}
-p_sex <- ggplot(ins, aes(as_factor(sex))) +
-  geom_bar(fill = "darkred") +
-  labs(title = "Sex", x = "Sex", y = "Count")
-
-p_smoker <- ggplot(ins, aes(as_factor(smoker))) +
-  geom_bar(fill = "darkred") +
-  labs(title = "Smoker", x= "Smoker Status", y = "Count")
-
-p_child <- ggplot(ins, aes(as_factor(children))) +
+f1_children <- ggplot(ins, aes(factor(children))) +
   geom_bar(fill = "darkred") +
   labs(title = "Children", x = "Children", y = "Count")
 
-ins_ <- ins |>
-  mutate(
-    region = case_match(
-      tolower(trimws(region)),
-      "northwest" ~ "NW",
-      "northeast" ~ "NE",
-      "southeast" ~ "SE",
-      "southwest" ~ "SW",
-      .default = region
-    )
-  )
-
-p_region <- ggplot(ins_, aes(as_factor(region))) +
+f1_sex <- ggplot(ins, aes(sex)) +
   geom_bar(fill = "darkred") +
-  labs(title = "Region", x= "Region", y = "Count")
+  labs(title = "Sex", x = NULL, y = "Count")
 
-(p_sex | p_smoker | p_child | p_region) +
-  plot_annotation(title = "Figure 3. Distributions of categorical variables")
+f1_smoker <- ggplot(ins, aes(smoker)) +
+  geom_bar(fill = "darkred") +
+  labs(title = "Smoker", x = NULL, y = "Count")
+
+f1_region <- ggplot(ins, aes(region)) +
+  geom_bar(fill = "darkred") +
+  scale_x_discrete(labels = c("NE", "NW", "SE", "SW")) +
+  labs(title = "Region", x = NULL, y = "Count")
+
+(f1_charges | f1_age | f1_bmi | f1_children) /
+  (f1_sex | f1_smoker | f1_region) +
+  plot_annotation(title = "Figure 1. Univariate distributions", tag_levels = "A")
 ```
 
-*Summary of findings*:
+For medical charges (charges), annual claims vary across policyholders, ranging from a minimum of \$1137.01 to a maximum of \$63770.43. The standard deviation of charges is 12544.14. Since the mean of \$12.958.26 exceeds the median of \$9333.01, this indicates that a few high-cost claims cause the distribution to be right-skewed. The histogram shows proof that the distribution is skewed, with much more medical charges in the $0-20000 range compared to other costs. For age, policyholders range from being 18 years young to 64 years old. The standard deviation of age is 14.72. With the mean of 37.99 years old being close to the median of 36.5 years old, we can assume that the distribution is uniform. From the histogram, age seems to have slightly more data in the early ages but decreases down to a roughly uniform distribution. For BMI, this distribution is roughly symmetric and bell-shaped. With the median of 30, half of the individuals are in the obesity range. The BMIs of the policyholder range from 17.8 to 47.6. The standard deviation of BMI is 14.72. The mean is 30.85, and the median is 29.86, signifying that the distribution is roughly symmetric. From the histogram, we can see that the distribution looks approximately normal. 
 
 Sex is balanced (roughly as many males as females). Region is also relatively balanced (individuals are spread out among four regions). There are much more non-smokers than smokers in the dataset. Smokers account for 78.5%, while non-smokers account for 21.5%. The count of children for each policyholder ranges from 0 to 5. The standard deviation of the distribution is 1.18. With the mean of 1.04 and median of 1.00 being close, we initially assume that the distribution may be symmetric. However, we notice from the histogram that it is actually skewed to the right, with a plurality of policyholders having no children and less frequent occurrences of children counts as the children count goes up.
 
-
 ## Bivariate analysis:
 
-```{r numerical_pair_matrix, eval=FALSE}
-categorical_vars <- c("sex", "smoker", "region")
-palette_colors <- c("red", "blue", "darkgreen", "orange")
+```{r, fig.width=5, fig.height=3}
+smoker_cols <- c("darkgrey", "darkred")   # no = grey, yes = dark red
 
-for (i in seq_along(categorical_vars)) {
-  var <- categorical_vars[i]
-  groups <- as.factor(ins[[var]])
-  group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
-  
-  pairs(ins[, c("charges", "age", "bmi", "children")],
-        main = paste0("Figure A", i, ": Scatterplot Matrix Colored by ", var),
-        pch = 19,
-        col = group_colors,
-        oma = c(3, 3, 5, 15)) # Extra right margin for legend
-  
-  # Add legend outside the right edge
-  par(xpd = TRUE)
-  legend("right", 
-         legend = levels(groups), 
-         col = palette_colors[1:nlevels(groups)], 
-         pch = 19, 
-         title = var)
-}
+pairs(ins[, c("charges", "age", "bmi", "children")],
+      main = "Figure 2. Scatterplot matrix (red = smoker)",
+      pch = 19, cex = 0.5,
+      col = adjustcolor(smoker_cols[ins$smoker], alpha.f = 0.6))
 ```
 
-```{r, fig.width=6, fig.height=3.2}
-p_sex_smoker <- ins |>
+```{r, fig.width=5, fig.height=5.5}
+ins_eda <- ins |>
+  mutate(obese = factor(ifelse(bmi >= 30, "yes", "no")))   
+
+f3_age <- ggplot(ins_eda, aes(age, charges / 1000, color = smoker, shape = obese)) +
+  geom_point(alpha = 0.8) +
+  geom_abline(intercept = 2.25, slope = 0.249, linetype = "dashed") +
+  geom_abline(intercept = 22.5, slope = 0.249, linetype = "dashed") +
+  scale_color_manual(values = c(no = "grey60", yes = "darkred")) +
+  labs(title = "Charges vs age", x = "Age (years)", y = "Charges ($1,000s)",
+       color = "Smoker", shape = "Obese")
+
+f3_bmi <- ggplot(ins_eda, aes(bmi, charges / 1000, color = smoker)) +
+  geom_point(alpha = 0.8) +
+  geom_vline(xintercept = 30, linetype = "dashed") +
+  scale_color_manual(values = c(no = "grey60", yes = "darkred")) +
+  labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Charges ($1,000s)") +
+  theme(legend.position = "none")
+
+f3_sexsmk <- ins |>
   group_by(sex) |>
-  summarise(rate = mean(smoker == "yes")) |>
-  ggplot(aes(x = sex, y = rate)) +
+  summarise(pct = 100 * mean(smoker == "yes")) |>
+  ggplot(aes(sex, pct)) +
   geom_col(fill = "darkred", width = 0.6) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(title = "Smoking rate by sex", x = "Sex", y = "% smokers")
+  labs(title = "Smoking rate by sex", x = NULL, y = "% smokers")
 
-p_bmi_smoker <- ggplot(ins, aes(x = smoker, y = bmi)) +
-  geom_boxplot(fill = "darkred") +
-  labs(title = "BMI by smoking status", x = "Smoker", y = "BMI (kg/m^2)")
+f3_bmismk <- ggplot(ins, aes(smoker, bmi)) +
+  geom_boxplot(fill = "darkred", alpha = 0.6) +
+  labs(title = "BMI by smoker", x = "Smoker", y = "BMI")
 
-p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
-  geom_boxplot(fill = "darkred") +
-  labs(title = "Age by number of children", x = "Children", y = "Age (years)")
+f3_agechild <- ggplot(ins, aes(factor(children), age)) +
+  geom_boxplot(fill = "darkred", alpha = 0.6) +
+  labs(title = "Age by children", x = "Children", y = "Age")
 
-(p_sex_smoker | p_bmi_smoker) / p_age_children +
-  plot_annotation(title = "Figure 5. Relationships between predictors")
+f3_region <- ggplot(ins, aes(region, charges / 1000)) +
+  geom_boxplot(fill = "darkred", alpha = 0.6) +
+  scale_x_discrete(labels = c("NE", "NW", "SE", "SW")) +
+  labs(title = "Charges by region", x = NULL, y = "Charges ($1,000s)")
+
+(f3_age | f3_bmi) / (f3_region | f3_agechild) / (f3_sexsmk | f3_bmismk) +
+  plot_annotation(title = "Figure 3. Bivariate relationships", tag_levels = "A")
 ```
 
-In the smoker vs. sex plot, males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself. In the BMI vs. smoker plot, there is no clear evidence that smokers differ in typical BMI. In the age vs. number of children plot, median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
+From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fitslightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
 
-```{r, fig.width=8, fig.height=3}
-p_age_s <- ggplot(ins, aes(x = age, y = charges, color = smoker)) +
-  geom_point(alpha = 0.6) +
-  geom_abline(intercept = 2250, slope = 249, color = "darkred") +
-  geom_abline(intercept = 22500, slope = 249, color = "darkred") +
-  scale_y_continuous(labels = scales::dollar) +
-  labs(title = "Charges vs age", x = "Age (years)", y = "Annual charges")
+From looking at the scatterplot comparing bmi (x) and charges (y), we notice another interesting correlation. There seems to be 2 different lines of best fit coming from the 
+data, with one remaining flat on the bottom (low charges), and another appearing as either a quadratic line starting very positive and becoming less positive, or 2 straight 
+lines, with one being very positive and another being slightly positive. The datapoints for the flat line on the bottom have a greater density than the datapoints that have a 
+strong positive then weak positive slope. 
 
-p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
-  geom_point(alpha = 0.6) +
-  scale_y_continuous(labels = scales::dollar) +
-  labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Annual charges")
+When we look at the data grouped by sex for age vs. charges (see appendix, figure A1), we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
+(about 20%). We also notice that in the chart comparing BMI and charges, we notice that the line rising upward fast and then slower has more males (about 80%) in it than females 
+(about 20%) in it, too.
 
-(p_age_s | p_bmi_s) +
-  plot_annotation(title = "Figure 6. Relationships between charges age and age and smoker")
-```
-
-In the scatterplot of annual charges versus age, observations cluster into three distinct, positive-sloped parallel bands, while charges versus BMI splits into a flat, low-cost band and a steeply rising upper band (Figure 6). Although males make up roughly 80% of the observations in the two upper bands (Appendix, Figure A1), this pattern is driven by smoking status rather than sex. Smokers make up about 90% of the middle band, 100% of the top band, and almost all of the steep upward trend in BMI. Grouping policyholders by smoking status and obesity (BMI >= 30 kg/m^2) explains this separation. It shows that, in general, obese smokers form the highest-cost band, non-obese smokers form the middle band, and non-smokers remain in the lowest band regardless of obesity (Figure 7).
-
-```{r, fig.width=8, fig.height=2.3}
-ins_copy <- ins
-
-ins_copy$group_so <- factor(paste(
-    ifelse(ins_copy$smoker == "yes", "smoker", "non-smoker"),
-    ifelse(ins_copy$bmi >= 30, "obese", "not obese"),
-    sep = "-"),
-  levels = c("smoker-obese", "smoker-not obese", "non-smoker-obese", "non-smoker-not obese")
-)
-
-ggplot(ins_copy, aes(x = age, y = charges, color = group_so)) +
-  geom_point(alpha = 0.7, size = 3) +
-  scale_color_manual(
-    values = c(
-      "smoker-obese" = "orange",
-      "smoker-not obese" = "darkred",
-      "non-smoker-obese" = "darkblue",
-      "non-smoker-not obese" = "darkgreen"
-    )
-  ) +
-  scale_y_continuous(labels = scales::dollar) +
-  labs(
-    title = "Figure 7. Charges vs age with four groups",
-    x = "Age (years)",
-    y = "Annual charges",
-    color = "Group"
-  )
-```
+When we look at the data grouped by smoking for age vs. charges, we notice that in the 2 higher lines, there are more smokers (about 90%) in the second highest line, and only 
+smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
+only a couple non-smoker datapoints that could be considered in this line.
 
 # Model Selection
 
@@ -277,7 +194,7 @@ We brainstormed several different models, considering the patterns we noticed in
 
 **Figure 8. Model assumptions checking result**
 
-```{r, fig.width=10, fig.height=6}
+```{r, fig.width=10, fig.height=7}
 
 old_par <- par(
   mfrow = c(2, 3),
@@ -419,7 +336,7 @@ newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 print(predict.lm(m7, newdata = newInput, interval = "prediction"))
 ```
 
-```{r, fig.width = 5, fig.height = 3.75}
+```{r, fig.width = 5, fig.height = 3.4}
 #graph of confidence and prediction interval:
 ages <- seq(18, 64, by = 1)
 newInput <- data.frame(age = ages, bmi = 33, smoker = "yes")
@@ -469,15 +386,11 @@ step(m1, direction="backward")
 
 Figure A6: Output for Quadratic Term and Smoker Term Analysis
 ```{r}
-cat("P-values for the following charge categories: \n",
-    "low:", c_low$`Pr(>F)`[2], "\n",
-    "med:", c_med$`Pr(>F)`[2], "\n",
-    "high:", c_high$`Pr(>F)`[2])
+cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 
-cat("Values for bmi versus charges for non-smokers and smokers, respectively:", "\n", 
-    "non-smoker bmi coefficient:", m7_no_smoker$coefficients[3], "\n",
-    "R-Squared:", summary(m7_no_smoker)$r.squared, "\n",
-    "smoker bmi coefficient:", m7_smoker$coefficients[3], "\n",
-    "R-Squared: ", summary(m7_smoker)$r.squared)
+cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
+    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_no_smoker)$r.squared, 
+    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
+    summary(m7_smoker)$r.squared)
 ```
-
