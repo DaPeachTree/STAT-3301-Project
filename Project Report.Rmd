@@ -3,6 +3,8 @@ title: "STAT 3301 - Final Project Report"
 author: "Dimitri Panagis, Charles Sirichoktanasup, An Tran, Tony Stabile"
 date: "2026-12-08"
 output: pdf_document
+linestretch: 2
+geometry: margin=0.25in
 ---
 
 ```{r setup, include=FALSE}
@@ -166,7 +168,7 @@ for (i in seq_along(categorical_vars)) {
 }
 ```
 
-```{r, fig.width=8, fig.height=4}
+```{r, fig.width=8, fig.height=3.75}
 palette_colors <- c("red", "blue", "darkgreen", "orange")
 groups <- as.factor(ins[["smoker"]])
 group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
@@ -186,7 +188,7 @@ legend("right",
        title = "smoker")
 ```
 
-```{r, fig.width=6, fig.height=3.75}
+```{r, fig.width=6, fig.height=3.2}
 p_sex_smoker <- ins |>
   group_by(sex) |>
   summarise(rate = mean(smoker == "yes")) |>
@@ -243,7 +245,7 @@ only a couple non-smoker datapoints that could be considered in this line.
 
 We can group individuals in the dataset into four groups: smoker-obese, smoker-not obese, non-smoker-obese, non-smoker-not obese. 
 
-```{r, fig.width=8, fig.height=3}
+```{r, fig.width=8, fig.height=2.3}
 ins_copy <- ins
 
 ins_copy$group_so <- factor(paste(
@@ -311,10 +313,10 @@ We brainstormed several different models, considering the patterns we noticed in
 
 **Figure 8. Model assumptions checking result**
 
-```{r, fig.width=10, fig.height=10}
+```{r, fig.width=10, fig.height=7}
 
 old_par <- par(
-  mfrow = c(3, 3),
+  mfrow = c(2, 3),
   oma = c(5, 0, 0, 0)
 )
 
@@ -331,10 +333,6 @@ plot(ins$age, resid(m7),
 boxplot(resid(m7) ~ ins$smoker, 
         xlab = "Smoker", ylab = "Residuals", 
         main = "Residuals by\nSmoker Status")
-boxplot(resid(m7) ~ I(ins$bmi >= 30), 
-        xlab = "BMI >= 30", ylab = "Residuals", 
-        main = "Residuals by\nObesity Status")
-plot.new()
 boxplot(resid(m7) ~ ins$smoker : I(ins$bmi >= 30), 
         xlab = "", ylab = "",
         main = "Residuals Across\nAll 4 Subgroups",
@@ -345,6 +343,7 @@ mtext("Smoker : BMI >= 30", side = 1, line = 6, cex = 0.8)
 par(old_par)
 
 ```
+
 
 For the model, we make several key assumptions:
 
@@ -456,7 +455,7 @@ newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 print(predict.lm(m7, newdata = newInput, interval = "prediction"))
 ```
 
-```{r, fig.width = 5, fig.height = 4}
+```{r, fig.width = 5, fig.height = 3.4}
 #graph of confidence and prediction interval:
 ages <- seq(18, 64, by = 1)
 newInput <- data.frame(age = ages, bmi = 33, smoker = "yes")
