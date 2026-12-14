@@ -227,22 +227,7 @@ p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
   plot_annotation(title = "Figure 6. Relationships between charges age and age and smoker")
 ```
 
-From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fitslightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
-
-From looking at the scatterplot comparing bmi (x) and charges (y), we notice another interesting correlation. There seems to be 2 different lines of best fit coming from the 
-data, with one remaining flat on the bottom (low charges), and another appearing as either a quadratic line starting very positive and becoming less positive, or 2 straight 
-lines, with one being very positive and another being slightly positive. The datapoints for the flat line on the bottom have a greater density than the datapoints that have a 
-strong positive then weak positive slope. 
-
-When we look at the data grouped by sex for age vs. charges (see appendix, figure A1), we notice that in the 2 higher lines (meaning higher charges), there seem to be more males (about 80%) than females 
-(about 20%). We also notice that in the chart comparing BMI and charges, we notice that the line rising upward fast and then slower has more males (about 80%) in it than females 
-(about 20%) in it, too.
-
-When we look at the data grouped by smoking for age vs. charges, we notice that in the 2 higher lines, there are more smokers (about 90%) in the second highest line, and only 
-smokers in the highest line. We also notice that in the chart comparing BMI and charges, the line rising upward fast and then slower seems to be almost entirely smokers, with 
-only a couple non-smoker datapoints that could be considered in this line.
-
-We can group individuals in the dataset into four groups: smoker-obese, smoker-not obese, non-smoker-obese, non-smoker-not obese. 
+In the scatterplot of annual charges versus age, observations cluster into three distinct, positive-sloped parallel bands, while charges versus BMI splits into a flat, low-cost band and a steeply rising upper band (Figure 6). Although males make up roughly 80% of the observations in the two upper bands (Appendix, Figure A1), this pattern is driven by smoking status rather than sex. Smokers make up about 90% of the middle band, 100% of the top band, and almost all of the steep upward trend in BMI. Grouping policyholders by smoking status and obesity (BMI >= 30 kg/m^2) explains this separation. It shows that, in general, obese smokers form the highest-cost band, non-obese smokers form the middle band, and non-smokers remain in the lowest band regardless of obesity (Figure 7).
 
 ```{r, fig.width=8, fig.height=2.3}
 ins_copy <- ins
