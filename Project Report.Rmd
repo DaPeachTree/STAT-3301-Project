@@ -45,7 +45,7 @@ summary(ins$charges)
 ```{r, fig.width=4, fig.height=1.5}
 p_charge <- ggplot(ins, aes(charges)) +
   geom_histogram(bins = 30, fill = "darkred", color = "white") +
-  labs(title = "Medical charges", x= "USD", y = "Count")
+  labs(title = "Figure 1. Medical charges", x= "USD", y = "Count")
 
 p_charge
 ```
@@ -82,7 +82,7 @@ p_bmi <- ggplot(ins, aes(bmi)) +
   labs(title = "BMI", x = "BMI (kg/m^2)", y = "Count")
 
 (p_age | p_bmi) +
-  plot_annotation(title = "Distributions of numeric variables")
+  plot_annotation(title = "Figure 2. Distributions of numeric variables")
 ```
 
 *Summary of findings*: 
@@ -131,7 +131,7 @@ p_region <- ggplot(ins_, aes(as_factor(region))) +
   labs(title = "Region", x= "Region", y = "Count")
 
 (p_sex | p_smoker | p_child | p_region) +
-  plot_annotation(title = "Distributions of categorical variables")
+  plot_annotation(title = "Figure 3. Distributions of categorical variables")
 ```
 
 *Summary of findings*:
@@ -172,7 +172,7 @@ groups <- as.factor(ins[["smoker"]])
 group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
 
 pairs(ins[, c("charges", "age", "bmi", "children")],
-      main = "Scatterplot Matrix Colored by smoker",
+      main = "Figure 4. Scatterplot Matrix Colored by smoker",
       pch = 19,
       col = group_colors,
       oma = c(3, 3, 5, 15))
@@ -204,7 +204,7 @@ p_age_children <- ggplot(ins, aes(x = factor(children), y = age)) +
   labs(title = "Age by number of children", x = "Children", y = "Age (years)")
 
 (p_sex_smoker | p_bmi_smoker) / p_age_children +
-  plot_annotation(title = "Relationships between predictors")
+  plot_annotation(title = "Figure 5. Relationships between predictors")
 ```
 
 In the smoker vs. sex plot, males smoke at roughly twice the rate of females (about 29% vs. 13%). Hence, if men appear to have higher charges, some of that may come from their higher smoking rate rather than from sex itself. In the BMI vs. smoker plot, there is no clear evidence that smokers differ in typical BMI. In the age vs. number of children plot, median age tends to rise with the number of children, but the range overlaps a lot. The 4- and 5- child group contains very few data points, so the comparison for these groups is not significant. 
@@ -222,7 +222,8 @@ p_bmi_s <- ggplot(ins, aes(x = bmi, y = charges, color = smoker)) +
   scale_y_continuous(labels = scales::dollar) +
   labs(title = "Charges vs BMI", x = "BMI (kg/m^2)", y = "Annual charges")
 
-p_age_s | p_bmi_s
+(p_age_s | p_bmi_s) +
+  plot_annotation(title = "Figure 6. Relationships between charges age and age and smoker")
 ```
 
 From looking at the scatterplot comparing age (x) and charges (y), we notice an interesting correlation. There seem to be 3 separate  parallel lines where datapoints seem to lie around, with each of them having a slightly positive correlation. Most of the datapoints from comparing charges and age lie on the bottom line of the 3, and the datapoints on this line seem to fit their respective line the strongest. The datapoints around a higher, second parallel line are less frequent in number and fitslightly worse. The datapoints around the highest, third parallel line are the least frequent and have the worst, but still a reasonable line of best fit.
@@ -264,7 +265,7 @@ ggplot(ins_copy, aes(x = age, y = charges, color = group_so)) +
   ) +
   scale_y_continuous(labels = scales::dollar) +
   labs(
-    title = "Charges vs age",
+    title = "Figure 7. Charges vs age with four groups",
     x = "Age (years)",
     y = "Annual charges",
     color = "Group"
@@ -307,6 +308,8 @@ anova(m3, m4, m5, m6, m7)
 ```
 
 We brainstormed several different models, considering the patterns we noticed in age vs. pricing and BMI vs. pricing, and the split in data we saw based on smoking status. We used AIC and BIC to initially conclude that the variables of age, BMI, and smoking would be top choices to modelmaxx (optimize our model). We decided to play around with several things such as adding quadratic terms, degree 1 terms, and interactions (including an obesity-specific interaction when bmi > 30). Across several models tested, model 7 has a significant p-value from an ANOVA test, denoting that it's different from the other models we considered. We also noticed that its AIC value was the lowest by about 2 units, and its BIC value was the 2nd lowest below m5. The R^2 value of model 7 was also the highest (around 92% of the variance is explained), leading us to choose it as an initial predictive model. However, due to the different linear trends seen in the earlier scatterplot matrix, we believe it will be best to fit multiple models depending on the relevant variables.
+
+**Figure 8. Model assumptions checking result**
 
 ```{r, fig.width=10, fig.height=10}
 
@@ -451,8 +454,9 @@ smoker_rSquared <- summary(m7_smoker)$r.squared
 newInput <- data.frame(age = c(45), bmi = c(33), smoker = c("yes"))
 
 print(predict.lm(m7, newdata = newInput, interval = "prediction"))
+```
 
-
+```{r, fig.width = 5, fig.height = 4}
 #graph of confidence and prediction interval:
 ages <- seq(18, 64, by = 1)
 newInput <- data.frame(age = ages, bmi = 33, smoker = "yes")
@@ -470,7 +474,7 @@ matplot(ages, bounds,
         lwd = c(2, 2, 2, 2, 2),
         xlab = "Age",
         ylab = "Predicted charges",
-        main = "Predicted charges by age (smoker, BMI = 33)")
+        main = "Figure 9. Predicted charges by age (smoker, BMI = 33)")
 ```
 
 # Should Smokers have an increased premium?
