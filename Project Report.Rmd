@@ -506,12 +506,15 @@ step(m1, direction="backward")
 
 Figure A6: Output for Quadratic Term and Smoker Term Analysis
 ```{r}
-cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
+cat("P-values for the following charge categories: \n",
+    "low:", c_low$`Pr(>F)`[2], "\n",
+    "med:", c_med$`Pr(>F)`[2], "\n",
+    "high:", c_high$`Pr(>F)`[2])
 
-cat("Values for bmi versus charges for non-smokers and smokers, respectively :", 
-    ", non-smoker coefficient: ", m7_no_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_no_smoker)$r.squared, 
-    ", and smoker coefficient: ", m7_smoker$coefficients[3], ", R-Squared: ", 
-    summary(m7_smoker)$r.squared)
+cat("Values for bmi versus charges for non-smokers and smokers, respectively:", "\n", 
+    "non-smoker bmi coefficient:", m7_no_smoker$coefficients[3], "\n",
+    "R-Squared:", summary(m7_no_smoker)$r.squared, "\n",
+    "smoker bmi coefficient:", m7_smoker$coefficients[3], "\n",
+    "R-Squared: ", summary(m7_smoker)$r.squared)
 ```
 
