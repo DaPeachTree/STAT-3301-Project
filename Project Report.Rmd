@@ -163,7 +163,7 @@ for (i in seq_along(categorical_vars)) {
   group_colors <- adjustcolor(palette_colors[groups], alpha.f = 0.6)
   
   pairs(ins[, c("charges", "age", "bmi", "children")],
-        main = paste0("Figure ", i, ": Scatterplot Matrix Colored by ", var),
+        main = paste0("Figure A", i, ": Scatterplot Matrix Colored by ", var),
         pch = 19,
         col = group_colors,
         oma = c(3, 3, 5, 15)) # Extra right margin for legend
@@ -497,7 +497,7 @@ In future models, it may also be helpful to divide tests according to tax bracke
 ```{r appendix-fig, ref.label="numerical_pair_matrix", echo=FALSE, fig.width=7.5, fig.height=5, fig.cap=c("Figure A1: Scatterplot Matrix by Sex", "Figure A2: Scatterplot Matrix by Smoker", "Figure A3: Scatterplot Matrix by Region")}
 ```
 
-Figure 4: Output for Initial Data Cleaning
+Figure A4: Output for Initial Data Cleaning
 ```{r}
 str(ins)
 cat("Missing value in each column: ", colSums(is.na(ins)))
@@ -505,12 +505,12 @@ cat("\nIs there any ID appearing twice: ", sum(duplicated(ins$ID)))
 cat("\nIs there any identical records with different ID?: ", sum(duplicated(ins %>% select(-ID))))
 ```
 
-Figure 5: AIC output for model Selection
+Figure A5: AIC output for model Selection
 ```{r}
 step(m1, direction="backward")
 ```
 
-Figure 6: Output for Quadratic Term and Smoker Term Analysis
+Figure A6: Output for Quadratic Term and Smoker Term Analysis
 ```{r}
 cat("P-values for the following charge categories: low: ", c_low$`Pr(>F)`[2], ", medium: ", c_med$`Pr(>F)`[2], ", high: ", c_high$`Pr(>F)`[2])
 
